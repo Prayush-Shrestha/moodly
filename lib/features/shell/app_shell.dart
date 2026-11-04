@@ -6,8 +6,9 @@ import '../home/home_screen.dart';
 import '../insights/insights_screen.dart';
 import '../journal/journal_screen.dart';
 import '../settings/settings_screen.dart';
+import '../wellness/wellness_corner_screen.dart';
 
-/// Bottom navigation host for the five Moodly tabs. Tabs are kept alive in an
+/// Bottom navigation host for the six Moodly tabs. Tabs are kept alive in an
 /// [IndexedStack] and refreshed when re-selected so data is always current.
 class AppShell extends StatefulWidget {
   const AppShell({super.key});
@@ -28,7 +29,8 @@ class _AppShellState extends State<AppShell> {
       GlobalKey<InsightsScreenState>();
   final GlobalKey<SettingsScreenState> _settingsKey =
       GlobalKey<SettingsScreenState>();
-
+  final GlobalKey<WellnessCornerScreenState> _wellnessKey =
+      GlobalKey<WellnessCornerScreenState>();
   void _select(int index) {
     if (index == _index) {
       _refreshTab(index);
@@ -55,6 +57,9 @@ class _AppShellState extends State<AppShell> {
       case 4:
         _settingsKey.currentState?.refresh();
         break;
+      case 5:
+        _wellnessKey.currentState?.refresh();
+        break;
     }
   }
 
@@ -73,36 +78,44 @@ class _AppShellState extends State<AppShell> {
             key: _settingsKey,
             settings: settings.settingsRepository,
           ),
+          WellnessCornerScreen(key: _wellnessKey),
         ],
       ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _index,
         onDestinationSelected: _select,
+        height: 80,
+        labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
         destinations: const [
           NavigationDestination(
-            icon: Icon(Icons.home_outlined),
-            selectedIcon: Icon(Icons.home_rounded),
+            icon: Icon(Icons.home_outlined, size: 26),
+            selectedIcon: Icon(Icons.home_rounded, size: 26),
             label: 'Home',
           ),
           NavigationDestination(
-            icon: Icon(Icons.calendar_month_outlined),
-            selectedIcon: Icon(Icons.calendar_month),
+            icon: Icon(Icons.calendar_month_outlined, size: 26),
+            selectedIcon: Icon(Icons.calendar_month, size: 26),
             label: 'Calendar',
           ),
           NavigationDestination(
-            icon: Icon(Icons.menu_book_outlined),
-            selectedIcon: Icon(Icons.menu_book_rounded),
+            icon: Icon(Icons.menu_book_outlined, size: 26),
+            selectedIcon: Icon(Icons.menu_book_rounded, size: 26),
             label: 'Journal',
           ),
           NavigationDestination(
-            icon: Icon(Icons.insights_outlined),
-            selectedIcon: Icon(Icons.insights_rounded),
+            icon: Icon(Icons.insights_outlined, size: 26),
+            selectedIcon: Icon(Icons.insights_rounded, size: 26),
             label: 'Insights',
           ),
           NavigationDestination(
-            icon: Icon(Icons.settings_outlined),
-            selectedIcon: Icon(Icons.settings_rounded),
+            icon: Icon(Icons.person_outlined, size: 26),
+            selectedIcon: Icon(Icons.person_rounded, size: 26),
             label: 'Settings',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.favorite_rounded, size: 26),
+            selectedIcon: Icon(Icons.favorite_rounded, size: 26),
+            label: 'Wellness',
           ),
         ],
       ),

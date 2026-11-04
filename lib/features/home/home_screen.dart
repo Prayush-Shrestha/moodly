@@ -3,10 +3,10 @@ import 'package:flutter/material.dart';
 import '../../app.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/date_utils.dart';
+import '../../core/utils/formatters.dart';
 
 import 'package:sqflite/sqflite.dart';
 
-import '../../core/utils/formatters.dart';
 import '../../models/insight_card.dart';
 import '../../models/mood_entry.dart';
 import '../../services/insight_generation_service.dart';
@@ -23,7 +23,7 @@ import '../ai_insights/ai_insights_screen.dart';
 import '../check_in/mood_check_in_screen.dart';
 
 /// Home dashboard: greeting, today's check-in status, a weekly summary,
-/// recent history and quick navigation.
+/// daily motivation, recent history and quick navigation.
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key, required this.onOpenTab});
 
@@ -168,18 +168,31 @@ class HomeScreenState extends State<HomeScreen> {
                   letterSpacing: -0.4,
                 ),
               ),
-              const SizedBox(height: 4),
+              const SizedBox(height: 6),
               Text(
                 Formatters.longDate(now),
-                style: theme.textTheme.bodySmall?.copyWith(
+                style: theme.textTheme.bodyMedium?.copyWith(
                   color: theme.colorScheme.onSurfaceVariant,
+                  fontWeight: FontWeight.w500,
                 ),
               ),
             ],
           ),
         ),
         const SizedBox(width: 12),
-        const LogoMark(size: 44, withShadow: false),
+        Container(
+          width: 56,
+          height: 56,
+          decoration: BoxDecoration(
+            color: AppColors.primary.withValues(alpha: 0.12),
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(
+              color: AppColors.primary.withValues(alpha: 0.25),
+              width: 1,
+            ),
+          ),
+          child: const Center(child: LogoMark(size: 34, withShadow: false)),
+        ),
       ],
     );
   }
@@ -195,21 +208,25 @@ class HomeScreenState extends State<HomeScreen> {
             Row(
               children: [
                 Container(
-                  width: 44,
-                  height: 44,
+                  width: 52,
+                  height: 52,
                   decoration: BoxDecoration(
-                    color: AppColors.primary.withValues(alpha: 0.10),
-                    borderRadius: BorderRadius.circular(14),
+                    color: AppColors.primary.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(
+                      color: AppColors.primary.withValues(alpha: 0.20),
+                      width: 1,
+                    ),
                   ),
                   child: const Center(
                     child: Icon(
                       Icons.add_reaction_rounded,
                       color: AppColors.primary,
-                      size: 22,
+                      size: 26,
                     ),
                   ),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: 16),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -217,14 +234,16 @@ class HomeScreenState extends State<HomeScreen> {
                       Text(
                         'How are you feeling today?',
                         style: theme.textTheme.titleLarge?.copyWith(
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: -0.3,
                         ),
                       ),
-                      const SizedBox(height: 6),
+                      const SizedBox(height: 8),
                       Text(
                         'Take a moment to check in with yourself.',
                         style: theme.textTheme.bodyMedium?.copyWith(
                           color: theme.colorScheme.onSurfaceVariant,
+                          height: 1.5,
                         ),
                       ),
                     ],
@@ -232,7 +251,7 @@ class HomeScreenState extends State<HomeScreen> {
                 ),
               ],
             ),
-            const SizedBox(height: 22),
+            const SizedBox(height: 24),
             SizedBox(
               width: double.infinity,
               child: PrimaryButton(
@@ -241,7 +260,7 @@ class HomeScreenState extends State<HomeScreen> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Icon(Icons.add_reaction_rounded, size: 18),
-                    SizedBox(width: 8),
+                    SizedBox(width: 10),
                     Text('Check in'),
                   ],
                 ),
@@ -267,8 +286,37 @@ class HomeScreenState extends State<HomeScreen> {
               ),
             ],
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 16),
           MoodEntryCard(entry: entry, showDate: false),
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 8,
+                ),
+                decoration: BoxDecoration(
+                  color: entry.mood.color.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(entry.mood.icon, color: entry.mood.color, size: 16),
+                    const SizedBox(width: 6),
+                    Text(
+                      '${entry.mood.label} · Energy ${entry.energy}/5',
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        color: entry.mood.color,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ],
       ),
     );
@@ -304,9 +352,9 @@ class HomeScreenState extends State<HomeScreen> {
               ),
             ],
           ),
-          const SizedBox(height: 18),
+          const SizedBox(height: 20),
           SizedBox(
-            height: 44,
+            height: 48,
             child: Row(
               children: [
                 for (var i = 0; i < days.length; i++) ...[
@@ -314,15 +362,15 @@ class HomeScreenState extends State<HomeScreen> {
                     date: days[i],
                     entry: byDay[AppDates.dateKey(days[i])],
                   ),
-                  if (i < days.length - 1) const SizedBox(width: 8),
+                  if (i < days.length - 1) const SizedBox(width: 10),
                 ],
               ],
             ),
           ),
-          const SizedBox(height: 18),
+          const SizedBox(height: 20),
           Wrap(
             spacing: 24,
-            runSpacing: 14,
+            runSpacing: 16,
             children: [
               _MiniStat(
                 label: 'Avg mood',
@@ -409,12 +457,10 @@ class HomeScreenState extends State<HomeScreen> {
           onTap: () => widget.onOpenTab(3),
         ),
         _QuickLink(
-          icon: Icons.psychology_rounded,
-          label: 'AI Insights',
+          icon: Icons.settings_rounded,
+          label: 'Profile',
           color: theme.colorScheme.primary,
-          onTap: () =>
-              Navigator.of(context)
-                  .push(_MoodlyRoute(builder: (_) => const AiInsightsScreen())),
+          onTap: () => widget.onOpenTab(4),
         ),
       ],
     );
@@ -452,8 +498,8 @@ class _DayDot extends StatelessWidget {
           ? 'No check-in on ${Formatters.mediumDate(date)}'
           : '${Formatters.mediumDate(date)}: ${mood.label}',
       child: Container(
-        width: 40,
-        height: 40,
+        width: 44,
+        height: 44,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
           color: mood == null
@@ -465,7 +511,7 @@ class _DayDot extends StatelessWidget {
         ),
         child: mood == null
             ? null
-            : Center(child: Icon(mood.icon, size: 18, color: mood.color)),
+            : Center(child: Icon(mood.icon, size: 20, color: mood.color)),
       ),
     );
   }
@@ -493,18 +539,19 @@ class _MiniStat extends StatelessWidget {
         Row(
           children: [
             if (icon != null) ...[
-              Icon(icon, size: 16, color: theme.colorScheme.primary),
-              const SizedBox(width: 6),
+              Icon(icon, size: 18, color: theme.colorScheme.primary),
+              const SizedBox(width: 8),
             ],
             Text(
               value,
               style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w800,
+                letterSpacing: -0.3,
               ),
             ),
           ],
         ),
-        const SizedBox(height: 3),
+        const SizedBox(height: 4),
         Text(label, style: theme.textTheme.bodySmall),
         if (caption != null) ...[
           const SizedBox(height: 2),
@@ -535,20 +582,24 @@ class _QuickLink extends StatelessWidget {
       margin: EdgeInsets.zero,
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 12),
+        padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 14),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
-              width: 44,
-              height: 44,
+              width: 48,
+              height: 48,
               decoration: BoxDecoration(
-                color: color.withValues(alpha: 0.10),
+                color: color.withValues(alpha: 0.12),
                 borderRadius: BorderRadius.circular(14),
+                border: Border.all(
+                  color: color.withValues(alpha: 0.20),
+                  width: 1,
+                ),
               ),
-              child: Icon(icon, color: color, size: 22),
+              child: Icon(icon, color: color, size: 24),
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: 12),
             Text(
               label,
               style: theme.textTheme.bodySmall?.copyWith(

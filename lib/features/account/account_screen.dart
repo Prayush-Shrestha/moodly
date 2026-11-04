@@ -5,6 +5,7 @@ import '../../core/network/api_client.dart';
 import '../../services/auth_service.dart';
 import '../../widgets/app_card.dart';
 import '../../widgets/confirm_dialog.dart';
+import '../../widgets/logo_mark.dart';
 import '../../widgets/section_header.dart';
 
 /// Optional account management: sign in, register, profile, password reset
@@ -161,6 +162,14 @@ class _SignInViewState extends State<_SignInView> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
       children: [
+        Center(
+          child: BrandLockup(
+            markSize: 64,
+            textColor: theme.colorScheme.primary,
+            taglineColor: theme.colorScheme.onSurfaceVariant,
+          ),
+        ),
+        const SizedBox(height: 24),
         Text(
           _registerMode ? 'Create your account' : 'Welcome back',
           style: theme.textTheme.headlineLarge,

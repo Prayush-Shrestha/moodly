@@ -2,10 +2,59 @@ import 'package:flutter/material.dart';
 
 import '../core/theme/app_colors.dart';
 
-/// Local vector logo for Moodly: a rounded squircle with a gentle smile, drawn
-/// entirely with CustomPaint so there is no network or asset dependency.
+/// Official Moodly logo.
+///
+/// Loads [assets/images/moodly_logo.png] when available and falls back to the
+/// vector `CustomPaint` mark otherwise. The vector fallback keeps the app
+/// working even if the image asset has not been placed yet.
 class LogoMark extends StatelessWidget {
   const LogoMark({super.key, this.size = 56, this.withShadow = true});
+
+  final double size;
+  final bool withShadow;
+
+  @override
+  Widget build(BuildContext context) {
+    final mark = Container(
+      width: size,
+      height: size,
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(size * 0.32),
+      ),
+      child: Image.asset(
+        'assets/images/moodly_logo.png',
+        width: size,
+        height: size,
+        fit: BoxFit.contain,
+        errorBuilder: (context, exception, stackTrace) =>
+            _VectorLogoMark(size: size, withShadow: withShadow),
+      ),
+    );
+
+    if (!withShadow) return mark;
+
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(size * 0.32),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.primary.withValues(alpha: 0.35),
+            blurRadius: size * 0.28,
+            offset: Offset(0, size * 0.10),
+          ),
+        ],
+      ),
+      child: mark,
+    );
+  }
+}
+
+/// Vector fallback logo mark (original CustomPaint drawing).
+class _VectorLogoMark extends StatelessWidget {
+  const _VectorLogoMark({this.size = 56, this.withShadow = true});
 
   final double size;
   final bool withShadow;

@@ -5,8 +5,10 @@ import '../../app.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/date_utils.dart';
 import '../../core/utils/formatters.dart';
+import '../../models/mood.dart';
 import '../../models/mood_entry.dart';
 import '../../widgets/app_card.dart';
+import '../../widgets/app_buttons.dart';
 import '../../widgets/mood_display.dart';
 import '../../widgets/status_views.dart';
 import '../check_in/mood_check_in_screen.dart';
@@ -79,15 +81,58 @@ class CalendarScreenState extends State<CalendarScreen> {
             : _error != null
             ? ErrorState(message: _error!, onRetry: refresh)
             : ListView(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
                 children: [
-                  const SizedBox(height: 16),
-                  _buildCalendar(theme),
+                  _buildHeader(theme),
                   const SizedBox(height: 20),
+                  _buildCalendar(theme),
+                  const SizedBox(height: 24),
                   _buildSelectedDay(theme),
+                  const SizedBox(height: 24),
+                  _buildMoodLegend(theme),
                 ],
               ),
       ),
+    );
+  }
+
+  Widget _buildHeader(ThemeData theme) {
+    final now = DateTime.now();
+    final month = AppDates.isSameDay(_focusedDay, now)
+        ? 'This month'
+        : Formatters.longDate(_focusedDay);
+    return Row(
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                month,
+                style: theme.textTheme.headlineMedium?.copyWith(
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: -0.4,
+                ),
+              ),
+              Text(
+                '${_byDate.length} mood${_byDate.length == 1 ? '' : 's'} logged this month',
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ],
+          ),
+        ),
+        GhostButton(
+          onPressed: () {
+            setState(() {
+              _focusedDay = AppDates.dateOnly(DateTime.now());
+              _selectedDay = AppDates.dateOnly(DateTime.now());
+            });
+          },
+          child: const Text('Today'),
+        ),
+      ],
     );
   }
 
@@ -127,30 +172,32 @@ class CalendarScreenState extends State<CalendarScreen> {
             Icons.chevron_right_rounded,
             color: theme.colorScheme.onSurface,
           ),
-          headerPadding: const EdgeInsets.symmetric(vertical: 16),
+          headerPadding: const EdgeInsets.symmetric(vertical: 18),
           decoration: BoxDecoration(
             color: theme.colorScheme.surfaceContainerHighest,
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(20),
           ),
         ),
         daysOfWeekStyle: DaysOfWeekStyle(
           weekdayStyle: theme.textTheme.bodySmall!.copyWith(
             fontWeight: FontWeight.w600,
             color: theme.colorScheme.onSurfaceVariant,
+            letterSpacing: 2,
           ),
           weekendStyle: theme.textTheme.bodySmall!.copyWith(
             fontWeight: FontWeight.w600,
             color: theme.colorScheme.onSurfaceVariant,
+            letterSpacing: 2,
           ),
         ),
         calendarStyle: CalendarStyle(
           todayDecoration: BoxDecoration(
-            color: AppColors.primary.withValues(alpha: 0.10),
+            color: AppColors.primary.withValues(alpha: 0.12),
             shape: BoxShape.circle,
           ),
           todayTextStyle: TextStyle(
             color: theme.colorScheme.onSurface,
-            fontWeight: FontWeight.w700,
+            fontWeight: FontWeight.w800,
           ),
           selectedDecoration: BoxDecoration(
             color: AppColors.primary,
@@ -158,14 +205,14 @@ class CalendarScreenState extends State<CalendarScreen> {
           ),
           selectedTextStyle: const TextStyle(
             color: Colors.white,
-            fontWeight: FontWeight.w700,
+            fontWeight: FontWeight.w800,
           ),
           defaultTextStyle: TextStyle(color: theme.colorScheme.onSurface),
           weekendTextStyle: TextStyle(color: theme.colorScheme.onSurface),
           outsideTextStyle: TextStyle(
             color: theme.colorScheme.onSurfaceVariant,
           ),
-          cellMargin: const EdgeInsets.all(6),
+          cellMargin: const EdgeInsets.all(8),
         ),
         calendarBuilders: CalendarBuilders<MoodEntry>(
           selectedBuilder: (context, day, _) =>
@@ -222,7 +269,7 @@ class CalendarScreenState extends State<CalendarScreen> {
                 ),
             ],
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 18),
           if (entry != null)
             MoodEntryCard(entry: entry, showDate: false)
           else if (isFuture)
@@ -240,6 +287,57 @@ class CalendarScreenState extends State<CalendarScreen> {
             ),
         ],
       ),
+    );
+  }
+
+  Widget _buildMoodLegend(ThemeData theme) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Mood legend',
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+            fontWeight: FontWeight.w600,
+            letterSpacing: 0.4,
+          ),
+        ),
+        const SizedBox(height: 10),
+        Wrap(
+          spacing: 16,
+          runSpacing: 12,
+          children: [for (final mood in Mood.values) _LegendItem(mood: mood)],
+        ),
+      ],
+    );
+  }
+}
+
+class _LegendItem extends StatelessWidget {
+  const _LegendItem({required this.mood});
+
+  final Mood mood;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 12,
+          height: 12,
+          decoration: BoxDecoration(color: mood.color, shape: BoxShape.circle),
+        ),
+        const SizedBox(width: 6),
+        Text(
+          mood.label,
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+      ],
     );
   }
 }

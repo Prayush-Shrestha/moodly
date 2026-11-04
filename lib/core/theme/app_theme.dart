@@ -2,17 +2,28 @@ import 'package:flutter/material.dart';
 
 import 'app_colors.dart';
 
-/// Material 3 themes for Moodly (light and dark).
+/// Material 3 themes for Moodly — "Serene Nature" design system.
 ///
 /// The design system favors rounded shapes, generous spacing, subtle borders
 /// and soft shadows to keep the app calm and premium. All colors come from
 /// [AppColors] so the design system stays consistent across screens and both
 /// themes.
+///
+/// Typography:
+///   - Headings: Manrope (falls back to system font)
+///   - Body: Inter (falls back to system font)
 abstract final class AppTheme {
-  static const String _fontFamily = 'Roboto';
+  /// Font family used for headings (titles, labels, greetings).
+  static const String _headingFont = 'Inter';
+
+  /// Font family used for body text.
+  static const String _bodyFont = 'Inter';
 
   /// Corner radius applied to every card across the app.
-  static const double cardRadius = 20;
+  static const double cardRadius = 24;
+
+  /// Corner radius applied to smaller components (chips, buttons, inputs).
+  static const double componentRadius = 16;
 
   static ThemeData light() => _base(
     brightness: Brightness.light,
@@ -24,7 +35,8 @@ abstract final class AppTheme {
     cardBorder: AppColors.lightCardBorder,
     brandPrimary: AppColors.primary,
     brandSecondary: AppColors.secondary,
-    brandMint: AppColors.mint,
+    brandAccent: AppColors.accent,
+    brandDarkForest: AppColors.darkForest,
   );
 
   static ThemeData dark() => _base(
@@ -37,7 +49,8 @@ abstract final class AppTheme {
     cardBorder: AppColors.darkCardBorder,
     brandPrimary: AppColors.darkPrimary,
     brandSecondary: AppColors.darkSecondary,
-    brandMint: AppColors.darkMint,
+    brandAccent: AppColors.darkAccent,
+    brandDarkForest: AppColors.darkPrimary,
   );
 
   static ThemeData _base({
@@ -50,7 +63,8 @@ abstract final class AppTheme {
     required Color cardBorder,
     required Color brandPrimary,
     required Color brandSecondary,
-    required Color brandMint,
+    required Color brandAccent,
+    required Color brandDarkForest,
   }) {
     final bool isLight = brightness == Brightness.light;
 
@@ -58,12 +72,12 @@ abstract final class AppTheme {
       brightness: brightness,
       primary: brandPrimary,
       onPrimary: Colors.white,
-      primaryContainer: isLight ? AppColors.lightLavender : brandPrimary,
+      primaryContainer: isLight ? AppColors.lightSurfaceTint : brandPrimary,
       onPrimaryContainer: isLight ? brandPrimary : Colors.white,
-      secondary: brandMint,
-      onSecondary: isLight ? const Color(0xFF3A2A6B) : brandPrimary,
-      secondaryContainer: brandMint,
-      onSecondaryContainer: brandPrimary,
+      secondary: brandSecondary,
+      onSecondary: isLight ? brandDarkForest : brandPrimary,
+      secondaryContainer: brandSecondary,
+      onSecondaryContainer: brandDarkForest,
       surface: surface,
       onSurface: onSurface,
       surfaceContainerHighest: surfaceTint,
@@ -74,59 +88,72 @@ abstract final class AppTheme {
       surfaceContainer: surface,
     );
 
-    final textTheme = Typography.material2021(platform: TargetPlatform.android)
-        .englishLike
-        .apply(
-          bodyColor: onSurface,
-          displayColor: onSurface,
-          fontFamily: _fontFamily,
-        )
-        .copyWith(
-          headlineLarge: TextStyle(
-            fontSize: 32,
-            fontWeight: FontWeight.w800,
-            letterSpacing: -0.5,
-            color: onSurface,
-          ),
-          headlineMedium: TextStyle(
-            fontSize: 28,
-            fontWeight: FontWeight.w700,
-            letterSpacing: -0.5,
-            color: onSurface,
-          ),
-          titleLarge: TextStyle(
-            fontSize: 20,
-            fontWeight: FontWeight.w700,
-            color: onSurface,
-          ),
-          titleMedium: TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w600,
-            color: onSurface,
-          ),
-          bodyLarge: TextStyle(fontSize: 16, height: 1.6, color: onSurface),
-          bodyMedium: TextStyle(fontSize: 15, height: 1.5, color: onSurface),
-          bodySmall: TextStyle(
-            fontSize: 13,
-            height: 1.5,
-            color: secondaryOnSurface,
-          ),
-          labelLarge: TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.w600,
-            color: onSurface,
-          ),
-          labelMedium: TextStyle(
-            fontSize: 12,
-            fontWeight: FontWeight.w500,
-            color: secondaryOnSurface,
-          ),
-        );
+    final textTheme = TextTheme(
+      headlineLarge: TextStyle(
+        fontFamily: _headingFont,
+        fontSize: 32,
+        fontWeight: FontWeight.w800,
+        letterSpacing: -0.5,
+        color: onSurface,
+        height: 1.2,
+      ),
+      headlineMedium: TextStyle(
+        fontFamily: _headingFont,
+        fontSize: 28,
+        fontWeight: FontWeight.w700,
+        letterSpacing: -0.4,
+        color: onSurface,
+        height: 1.3,
+      ),
+      titleLarge: TextStyle(
+        fontFamily: _headingFont,
+        fontSize: 20,
+        fontWeight: FontWeight.w700,
+        letterSpacing: -0.2,
+        color: onSurface,
+      ),
+      titleMedium: TextStyle(
+        fontFamily: _headingFont,
+        fontSize: 16,
+        fontWeight: FontWeight.w600,
+        color: onSurface,
+      ),
+      bodyLarge: TextStyle(
+        fontFamily: _bodyFont,
+        fontSize: 16,
+        height: 1.7,
+        color: onSurface,
+      ),
+      bodyMedium: TextStyle(
+        fontFamily: _bodyFont,
+        fontSize: 15,
+        height: 1.6,
+        color: onSurface,
+      ),
+      bodySmall: TextStyle(
+        fontFamily: _bodyFont,
+        fontSize: 13,
+        height: 1.5,
+        color: secondaryOnSurface,
+      ),
+      labelLarge: TextStyle(
+        fontFamily: _bodyFont,
+        fontSize: 14,
+        fontWeight: FontWeight.w600,
+        color: onSurface,
+      ),
+      labelMedium: TextStyle(
+        fontFamily: _bodyFont,
+        fontSize: 12,
+        fontWeight: FontWeight.w500,
+        color: secondaryOnSurface,
+      ),
+    );
 
     return ThemeData(
       useMaterial3: true,
       brightness: brightness,
-      fontFamily: _fontFamily,
+      fontFamily: _bodyFont,
       colorScheme: colorScheme,
       scaffoldBackgroundColor: background,
       textTheme: textTheme,
@@ -151,26 +178,30 @@ abstract final class AppTheme {
       dividerTheme: DividerThemeData(color: cardBorder, thickness: 1, space: 1),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: isLight ? const Color(0xFFF7F4FF) : const Color(0xFF2A243A),
+        fillColor: isLight ? const Color(0xFFFAF7EF) : const Color(0xFF2A392E),
         contentPadding: const EdgeInsets.symmetric(
-          horizontal: 16,
-          vertical: 14,
+          horizontal: 20,
+          vertical: 16,
         ),
-        hintStyle: TextStyle(color: secondaryOnSurface, fontSize: 14),
+        hintStyle: TextStyle(
+          fontFamily: _bodyFont,
+          color: secondaryOnSurface,
+          fontSize: 14,
+        ),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(componentRadius),
           borderSide: BorderSide.none,
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(componentRadius),
           borderSide: BorderSide.none,
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(componentRadius),
           borderSide: BorderSide(color: brandPrimary, width: 1.6),
         ),
         errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(componentRadius),
           borderSide: BorderSide(color: AppColors.danger, width: 1.2),
         ),
       ),
@@ -178,11 +209,11 @@ abstract final class AppTheme {
         style: FilledButton.styleFrom(
           backgroundColor: brandPrimary,
           foregroundColor: Colors.white,
-          minimumSize: const Size(64, 52),
-          padding: const EdgeInsets.symmetric(horizontal: 24),
+          minimumSize: const Size(64, 56),
+          padding: const EdgeInsets.symmetric(horizontal: 28),
           textStyle: textTheme.labelLarge,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(componentRadius),
           ),
           elevation: 0,
         ),
@@ -190,11 +221,11 @@ abstract final class AppTheme {
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           foregroundColor: brandPrimary,
-          minimumSize: const Size(64, 48),
-          side: BorderSide(color: brandPrimary, width: 1.2),
+          minimumSize: const Size(64, 52),
+          side: BorderSide(color: brandPrimary, width: 1.5),
           textStyle: textTheme.labelLarge,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(componentRadius),
           ),
         ),
       ),
@@ -207,24 +238,29 @@ abstract final class AppTheme {
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
         backgroundColor: onSurface,
-        contentTextStyle: TextStyle(color: surface, fontSize: 14),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        contentTextStyle: TextStyle(
+          fontFamily: _bodyFont,
+          color: surface,
+          fontSize: 14,
+        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       ),
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: surface,
         indicatorColor: brandPrimary.withValues(alpha: 0.12),
-        height: 72,
+        height: 80,
         labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
         iconTheme: WidgetStateProperty.resolveWith(
           (states) => IconThemeData(
             color: states.contains(WidgetState.selected)
                 ? brandPrimary
                 : secondaryOnSurface,
-            size: 24,
+            size: 26,
           ),
         ),
         labelTextStyle: WidgetStateProperty.resolveWith(
           (states) => TextStyle(
+            fontFamily: _bodyFont,
             fontSize: 12,
             fontWeight: states.contains(WidgetState.selected)
                 ? FontWeight.w700
@@ -240,6 +276,7 @@ abstract final class AppTheme {
           visualDensity: VisualDensity.comfortable,
           textStyle: WidgetStatePropertyAll(
             TextStyle(
+              fontFamily: _bodyFont,
               fontSize: 13,
               fontWeight: FontWeight.w600,
               color: onSurface,
@@ -265,30 +302,31 @@ abstract final class AppTheme {
         selectedColor: brandPrimary.withValues(alpha: 0.12),
         side: BorderSide(color: cardBorder),
         labelStyle: TextStyle(
+          fontFamily: _bodyFont,
           fontSize: 13,
           fontWeight: FontWeight.w600,
           color: onSurface,
         ),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         showCheckmark: false,
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       ),
       progressIndicatorTheme: ProgressIndicatorThemeData(color: brandPrimary),
       floatingActionButtonTheme: FloatingActionButtonThemeData(
         backgroundColor: brandPrimary,
         foregroundColor: Colors.white,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.all(Radius.circular(16)),
+          borderRadius: BorderRadius.all(Radius.circular(20)),
         ),
       ),
       listTileTheme: ListTileThemeData(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         iconColor: secondaryOnSurface,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
       ),
       dialogTheme: DialogThemeData(
         backgroundColor: surface,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
         titleTextStyle: textTheme.titleLarge,
         contentTextStyle: textTheme.bodyMedium,
       ),
@@ -298,9 +336,22 @@ abstract final class AppTheme {
   /// Soft elevation shadow used by cards.
   static BoxShadow cardShadow({required bool isLight}) {
     return BoxShadow(
-      color: Colors.black.withValues(alpha: isLight ? 0.04 : 0.20),
-      blurRadius: 12,
-      offset: const Offset(0, 4),
+      color: Colors.black.withValues(alpha: isLight ? 0.06 : 0.25),
+      blurRadius: 20,
+      offset: const Offset(0, 8),
     );
   }
+
+  /// Soft nature-inspired shadow with a subtle green tint.
+  static BoxShadow natureShadow({required bool isLight}) {
+    return BoxShadow(
+      color: brandDarkForestColor(isLight)
+          .withValues(alpha: isLight ? 0.08 : 0.30),
+      blurRadius: 24,
+      offset: const Offset(0, 10),
+    );
+  }
+
+  static Color brandDarkForestColor(bool isLight) =>
+      isLight ? AppColors.darkForest : AppColors.darkPrimary;
 }

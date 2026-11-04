@@ -1,15 +1,101 @@
 import 'package:flutter/material.dart';
 
 import '../../app.dart';
+import '../../core/theme/app_colors.dart';
 import '../../core/utils/formatters.dart';
 import '../../models/journal_entry.dart';
-import '../../widgets/app_buttons.dart';
 import '../../widgets/app_text_field.dart';
 import '../../widgets/confirm_dialog.dart';
 import '../../widgets/journal_entry_card.dart';
 import '../../widgets/status_views.dart';
 import 'journal_editor_screen.dart';
 import 'journal_reflection_screen.dart';
+
+/// Daily reflection questions that rotate based on the current day.
+class DailyReflectionQuestion extends StatelessWidget {
+  const DailyReflectionQuestion({super.key, required this.date});
+
+  final DateTime date;
+
+  static const List<String> _questions = [
+    'What are you grateful for today?',
+    'What moment made you smile today?',
+    'What challenged you, and how did you respond?',
+    'What is one thing you learned about yourself?',
+    'Who or what brought you peace today?',
+    'What would you like to remember about today?',
+    'How did you take care of yourself today?',
+    'What are you looking forward to tomorrow?',
+  ];
+
+  String get _question {
+    final dayIndex = date.difference(DateTime(date.year, 1, 1)).inDays;
+    return _questions[dayIndex % _questions.length];
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: AppColors.primary.withValues(alpha: 0.10),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(
+          color: AppColors.primary.withValues(alpha: 0.18),
+          width: 1,
+        ),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+              color: AppColors.primary,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: const Center(
+              child: Icon(
+                Icons.psychology_rounded,
+                color: Colors.white,
+                size: 20,
+              ),
+            ),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Daily reflection',
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: AppColors.primary,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0.4,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  _question,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                    height: 1.5,
+                  ),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
 
 /// Journal tab: searchable list of standalone entries with create/edit/delete.
 class JournalScreen extends StatefulWidget {
@@ -113,16 +199,10 @@ class JournalScreenState extends State<JournalScreen> {
           padding: const EdgeInsets.fromLTRB(20, 0, 20, 0),
           child: SizedBox(
             height: 52,
-            child: PrimaryButton(
+            child: FilledButton.icon(
               onPressed: () => _openEditor(),
-              child: const Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(Icons.edit_rounded, size: 20),
-                  SizedBox(width: 10),
-                  Text('New entry'),
-                ],
-              ),
+              icon: const Icon(Icons.edit_rounded, size: 20),
+              label: const Text('New entry'),
             ),
           ),
         ),
@@ -131,7 +211,57 @@ class JournalScreenState extends State<JournalScreen> {
         child: Column(
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
+              padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          'Your journal',
+                          style: theme.textTheme.headlineMedium?.copyWith(
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: -0.4,
+                          ),
+                        ),
+                      ),
+                      Container(
+                        width: 40,
+                        height: 40,
+                        decoration: BoxDecoration(
+                          color: AppColors.primary.withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: AppColors.primary.withValues(alpha: 0.20),
+                            width: 1,
+                          ),
+                        ),
+                        child: const Center(
+                          child: Icon(
+                            Icons.menu_book_rounded,
+                            color: AppColors.primary,
+                            size: 22,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    'Capture your thoughts and reflections',
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
+            DailyReflectionQuestion(date: DateTime.now()),
+            const SizedBox(height: 20),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
               child: AppTextField(
                 controller: _searchController,
                 hintText: 'Search your entries…',
@@ -154,6 +284,7 @@ class JournalScreenState extends State<JournalScreen> {
                       ),
               ),
             ),
+            const SizedBox(height: 24),
             Expanded(child: _buildBody(theme)),
           ],
         ),
@@ -180,8 +311,8 @@ class JournalScreenState extends State<JournalScreen> {
     return RefreshIndicator(
       onRefresh: _load,
       child: ListView.separated(
-        padding: const EdgeInsets.fromLTRB(20, 0, 20, 96),
-        separatorBuilder: (_, _) => const SizedBox(height: 10),
+        padding: const EdgeInsets.fromLTRB(20, 0, 20, 100),
+        separatorBuilder: (_, _) => const SizedBox(height: 12),
         itemCount: _entries.length,
         itemBuilder: (context, index) {
           final entry = _entries[index];
@@ -292,6 +423,26 @@ class JournalDetailScreen extends StatelessWidget {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
           children: [
+            Container(
+              width: 48,
+              height: 48,
+              decoration: BoxDecoration(
+                color: AppColors.primary.withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(
+                  color: AppColors.primary.withValues(alpha: 0.20),
+                  width: 1,
+                ),
+              ),
+              child: const Center(
+                child: Icon(
+                  Icons.menu_book_rounded,
+                  color: AppColors.primary,
+                  size: 24,
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
             Text(
               entry.displayTitle,
               style: theme.textTheme.headlineLarge?.copyWith(
@@ -299,7 +450,7 @@ class JournalDetailScreen extends StatelessWidget {
                 letterSpacing: -0.4,
               ),
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: 8),
             Text(
               Formatters.fullDate(entry.date),
               style: theme.textTheme.bodySmall?.copyWith(
@@ -307,7 +458,7 @@ class JournalDetailScreen extends StatelessWidget {
               ),
             ),
             if (!entry.createdAt.isAtSameMomentAs(entry.updatedAt)) ...[
-              const SizedBox(height: 2),
+              const SizedBox(height: 4),
               Text(
                 'Edited ${Formatters.dateTime(entry.updatedAt)}',
                 style: theme.textTheme.bodySmall?.copyWith(
@@ -318,7 +469,7 @@ class JournalDetailScreen extends StatelessWidget {
             const SizedBox(height: 24),
             Text(
               entry.body,
-              style: theme.textTheme.bodyMedium?.copyWith(height: 1.75),
+              style: theme.textTheme.bodyMedium?.copyWith(height: 1.8),
             ),
           ],
         ),

@@ -4,9 +4,9 @@ import '../models/mood.dart';
 
 /// Horizontal selector for the five moods.
 ///
-/// Each option is a generously sized card with an icon, label and selected
-/// state. Color is always accompanied by an icon so the meaning never relies
-/// on color alone. Selection is announced via Semantics.
+/// Each option is a generously sized card with an emoji, label, subtitle, and
+/// selected state. Color is always accompanied by an icon so the meaning never
+/// relies on color alone. Selection is announced via Semantics.
 class MoodSelector extends StatelessWidget {
   const MoodSelector({
     super.key,
@@ -28,7 +28,7 @@ class MoodSelector extends StatelessWidget {
           children: [
             for (final mood in Mood.values)
               SizedBox(
-                width: tileWidth.clamp(64.0, 100.0),
+                width: tileWidth.clamp(72.0, 110.0),
                 child: _MoodTile(
                   mood: mood,
                   selected: selected == mood,
@@ -62,48 +62,57 @@ class _MoodTile extends StatelessWidget {
       selected: selected,
       label: 'Mood ${mood.label}',
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 150),
-        curve: Curves.easeOut,
+        duration: const Duration(milliseconds: 200),
+        curve: Curves.easeOutCubic,
         decoration: BoxDecoration(
           color: selected
-              ? mood.color.withValues(alpha: isLight ? 0.10 : 0.16)
+              ? mood.color.withValues(alpha: isLight ? 0.14 : 0.20)
               : theme.colorScheme.surface,
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(20),
           border: Border.all(
             color: selected ? mood.color : theme.colorScheme.outlineVariant,
-            width: selected ? 2 : 1,
+            width: selected ? 2.5 : 1,
           ),
+          boxShadow: selected
+              ? [
+                  BoxShadow(
+                    color: mood.color.withValues(alpha: isLight ? 0.18 : 0.25),
+                    blurRadius: 12,
+                    offset: const Offset(0, 4),
+                  ),
+                ]
+              : null,
         ),
         child: Material(
           color: Colors.transparent,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(18),
+            borderRadius: BorderRadius.circular(20),
           ),
           child: InkWell(
             onTap: onTap,
-            borderRadius: BorderRadius.circular(18),
+            borderRadius: BorderRadius.circular(20),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 14),
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 16),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Stack(
                     clipBehavior: Clip.none,
                     children: [
-                      Icon(mood.icon, size: 30, color: mood.color),
+                      Text(mood.emoji, style: const TextStyle(fontSize: 32)),
                       if (selected)
                         Positioned(
-                          right: -6,
-                          top: -5,
+                          right: -8,
+                          top: -8,
                           child: Container(
-                            width: 22,
-                            height: 22,
+                            width: 24,
+                            height: 24,
                             decoration: BoxDecoration(
                               color: mood.color,
                               shape: BoxShape.circle,
                               border: Border.all(
                                 color: theme.colorScheme.surface,
-                                width: 2,
+                                width: 3,
                               ),
                             ),
                             child: const Center(
@@ -117,16 +126,29 @@ class _MoodTile extends StatelessWidget {
                         ),
                     ],
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 10),
                   Text(
                     mood.label,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.labelLarge?.copyWith(
                       fontSize: 13,
-                      fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
+                      fontWeight: selected ? FontWeight.w800 : FontWeight.w700,
                       color: selected
                           ? mood.color
+                          : theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    mood.subtitle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      fontSize: 10,
+                      fontWeight: FontWeight.w500,
+                      color: selected
+                          ? mood.color.withValues(alpha: 0.8)
                           : theme.colorScheme.onSurfaceVariant,
                     ),
                   ),

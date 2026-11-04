@@ -8,6 +8,7 @@ import '../../core/utils/date_utils.dart';
 import '../../models/journal_entry.dart';
 import '../../widgets/app_buttons.dart';
 import '../../widgets/app_text_field.dart';
+import '../../widgets/activity_tag_chips.dart';
 import '../../widgets/confirm_dialog.dart';
 import '../../widgets/section_header.dart';
 
@@ -29,14 +30,46 @@ class _JournalEditorScreenState extends State<JournalEditorScreen> {
   bool _saving = false;
   bool _dirty = false;
   String? _validationError;
+  late final Set<String> _activityTags;
+  String _cleanTitle = '';
 
   bool get _isEditing => widget.existing != null;
+
+  /// Extracts activity tags from a title string (format: "#tag1 #tag2 Title").
+  static Set<String> parseTagsFromTitle(String title) {
+    final tags = <String>{};
+    for (final word in title.split(RegExp(r'\s+'))) {
+      if (word.startsWith('#') && word.length > 1) {
+        tags.add(word.substring(1).toLowerCase());
+      }
+    }
+    return tags;
+  }
+
+  /// Removes activity tags from a title string.
+  static String stripTagsFromTitle(String title) {
+    return title
+        .split(RegExp(r'\s+'))
+        .where((w) => !w.startsWith('#'))
+        .join(' ')
+        .trim();
+  }
+
+  /// Builds the full title with activity tags prepended.
+  String buildTitleWithTags() {
+    if (_activityTags.isEmpty) return _cleanTitle;
+    final tagStr = _activityTags.toList().map((t) => '#$t').join(' ');
+    return '$tagStr $_cleanTitle'.trim();
+  }
 
   @override
   void initState() {
     super.initState();
     final existing = widget.existing;
-    _titleController = TextEditingController(text: existing?.title ?? '');
+    final existingTitle = existing?.title ?? '';
+    _cleanTitle = stripTagsFromTitle(existingTitle);
+    _activityTags = parseTagsFromTitle(existingTitle);
+    _titleController = TextEditingController(text: existingTitle);
     _bodyController = TextEditingController(text: existing?.body ?? '');
     _date = AppDates.dateOnly(existing?.date ?? DateTime.now());
     _titleController.addListener(() => _dirty = true);
@@ -87,7 +120,7 @@ class _JournalEditorScreenState extends State<JournalEditorScreen> {
     });
     try {
       final repository = AppServices.of(context).journalRepository;
-      final title = _titleController.text.trim();
+      final title = buildTitleWithTags();
       if (_isEditing) {
         await repository.update(
           widget.existing!.copyWith(
@@ -140,13 +173,48 @@ class _JournalEditorScreenState extends State<JournalEditorScreen> {
             child: ListView(
               padding: const EdgeInsets.fromLTRB(20, 12, 20, 100),
               children: [
+                Container(
+                  width: 48,
+                  height: 48,
+                  decoration: BoxDecoration(
+                    color: AppColors.primary.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(
+                      color: AppColors.primary.withValues(alpha: 0.20),
+                      width: 1,
+                    ),
+                  ),
+                  child: const Center(
+                    child: Icon(
+                      Icons.edit_rounded,
+                      color: AppColors.primary,
+                      size: 24,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 20),
+                Text(
+                  _isEditing ? 'Edit your entry' : 'Write your thoughts',
+                  style: theme.textTheme.headlineMedium?.copyWith(
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: -0.4,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'Capture what is on your mind. Your journal is private and stored on this device.',
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+                const SizedBox(height: 24),
                 AppTextField(
                   controller: _titleController,
                   hintText: 'Title (optional)',
                   style: theme.textTheme.titleLarge,
                   onChanged: (_) => setState(() {}),
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: 16),
                 InkWell(
                   onTap: _pickDate,
                   borderRadius: BorderRadius.circular(16),
@@ -163,7 +231,17 @@ class _JournalEditorScreenState extends State<JournalEditorScreen> {
                   ),
                 ),
                 const SizedBox(height: 24),
-                const SectionHeader(title: 'Entry'),
+                const SectionHeader(title: 'Activity tags'),
+                Text(
+                  'Tag this entry with activities or themes',
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                ActivityTagChips(selectedTags: _activityTags),
+                const SizedBox(height: 24),
+                const SectionHeader(title: 'Your entry'),
                 AppTextField(
                   controller: _bodyController,
                   hintText: 'What is on your mind?',
@@ -182,7 +260,7 @@ class _JournalEditorScreenState extends State<JournalEditorScreen> {
                 ],
                 const SizedBox(height: 32),
                 SizedBox(
-                  height: 52,
+                  height: 56,
                   child: PrimaryButton(
                     onPressed: _saving ? null : _save,
                     child: Text(_isEditing ? 'Save changes' : 'Save entry'),

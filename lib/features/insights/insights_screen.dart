@@ -3,7 +3,10 @@ import 'package:flutter/material.dart';
 
 import '../../app.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/utils/date_utils.dart';
+import '../../core/utils/formatters.dart';
 import '../../models/mood.dart';
+import '../../models/mood_entry.dart';
 import '../../services/stats_service.dart';
 import '../../widgets/app_card.dart';
 import '../../widgets/app_section.dart';
@@ -27,6 +30,9 @@ class InsightsScreenState extends State<InsightsScreen> {
   int _totalEntries = 0;
   bool _loading = true;
   String? _error;
+  DateTime? _happiestDay;
+  DateTime? _lowestRatedDay;
+  double _positiveMoodPercentage = 0;
 
   @override
   void initState() {
@@ -55,6 +61,7 @@ class InsightsScreenState extends State<InsightsScreen> {
           allEntries: all,
         );
         _daily = StatsService.dailyScores(all, days: 14);
+        _computeAdditionalStats(filtered);
         _loading = false;
       });
     } catch (_) {
@@ -69,6 +76,49 @@ class InsightsScreenState extends State<InsightsScreen> {
   void _setPeriod(StatsPeriod period) {
     setState(() => _period = period);
     _load();
+  }
+
+  void _computeAdditionalStats(List<MoodEntry> entries) {
+    if (entries.isEmpty) {
+      _happiestDay = null;
+      _lowestRatedDay = null;
+      _positiveMoodPercentage = 0;
+      return;
+    }
+
+    // Group entries by date and compute average mood per day
+    final byDay = <DateTime, List<int>>{};
+    for (final e in entries) {
+      final day = AppDates.dateOnly(e.date);
+      byDay.putIfAbsent(day, () => []).add(e.mood.score);
+    }
+
+    DateTime? happiest;
+    DateTime? lowest;
+    double? happiestAvg;
+    double? lowestAvg;
+
+    for (final entry in byDay.entries) {
+      final avg =
+          entry.value.fold<int>(0, (a, b) => a + b) / entry.value.length;
+      if (happiestAvg == null || avg > happiestAvg) {
+        happiestAvg = avg;
+        happiest = entry.key;
+      }
+      if (lowestAvg == null || avg < lowestAvg) {
+        lowestAvg = avg;
+        lowest = entry.key;
+      }
+    }
+
+    _happiestDay = happiest;
+    _lowestRatedDay = lowest;
+
+    // Positive mood percentage (mood score >= 4)
+    final positiveCount = entries.where((e) => e.mood.score >= 4).length;
+    _positiveMoodPercentage = entries.isEmpty
+        ? 0
+        : (positiveCount / entries.length) * 100;
   }
 
   Color _chartColor(ThemeData theme) => theme.brightness == Brightness.light
@@ -117,6 +167,8 @@ class InsightsScreenState extends State<InsightsScreen> {
                     _buildPeriodSelector(theme),
                     const SizedBox(height: 16),
                     AnimatedSection(child: _buildSummaryRow(theme)),
+                    const SizedBox(height: 14),
+                    AnimatedSection(child: _buildMoodStatsRow(theme)),
                     const SizedBox(height: 14),
                     AnimatedSection(child: _buildDistributionCard(theme)),
                     const SizedBox(height: 14),
@@ -175,6 +227,59 @@ class InsightsScreenState extends State<InsightsScreen> {
             icon: Icons.bolt_rounded,
             color: chart,
             sub: 'out of 5',
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildMoodStatsRow(ThemeData theme) {
+    final happiestDay = _happiestDay;
+    final lowestDay = _lowestRatedDay;
+    final happiestLabel = happiestDay != null
+        ? Formatters.mediumDate(happiestDay)
+        : '—';
+    final lowestLabel = lowestDay != null
+        ? Formatters.mediumDate(lowestDay)
+        : '—';
+    final positivePct = _positiveMoodPercentage.toStringAsFixed(0);
+
+    return Row(
+      children: [
+        Expanded(
+          child: _SummaryCard(
+            label: 'Happiest day',
+            value: happiestLabel,
+            caption: happiestDay != null
+                ? 'Best day in period'
+                : 'No entries in range',
+            icon: Icons.wb_sunny_rounded,
+            color: AppColors.moodHappy,
+            sub: '',
+          ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: _SummaryCard(
+            label: 'Lowest-rated day',
+            value: lowestLabel,
+            caption: lowestDay != null
+                ? 'Toughest day in period'
+                : 'No entries in range',
+            icon: Icons.sentiment_very_dissatisfied_rounded,
+            color: AppColors.moodAngry,
+            sub: '',
+          ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: _SummaryCard(
+            label: 'Positive mood',
+            value: '$positivePct%',
+            caption: 'Mood score ≥ 4',
+            icon: Icons.favorite_rounded,
+            color: AppColors.moodHappy,
+            sub: '',
           ),
         ),
       ],

@@ -208,7 +208,7 @@ class _MoodCheckInScreenState extends State<MoodCheckInScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(Formatters.fullDate(_date), style: theme.textTheme.bodySmall),
-        const SizedBox(height: 6),
+        const SizedBox(height: 8),
         Text(
           _isEditing ? 'Update how this day felt' : 'How did this day feel?',
           style: theme.textTheme.headlineMedium?.copyWith(
@@ -247,7 +247,7 @@ class _MoodCheckInScreenState extends State<MoodCheckInScreen> {
                   key: ValueKey(_mood),
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: _mood!.color,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w800,
                   ),
                 ),
         ),
