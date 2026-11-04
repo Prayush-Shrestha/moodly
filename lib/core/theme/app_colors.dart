@@ -30,7 +30,7 @@ abstract final class AppColors {
   // ── Dark surfaces ────────────────────────────────────────────────────
   static const Color darkBackground = Color(0xFF171321);
   static const Color darkSurface = Color(0xFF211C30);
-  static const Color darkCardBorder = Color(0xFF322A4B);
+  static const Color darkCardBorder = Color(0xFF393147);
   static const Color darkSurfaceTint = Color(0xFF2A243A); // grouped sections
 
   // ── Primary text / secondary text (dark) ─────────────────────────────

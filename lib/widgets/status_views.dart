@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../core/theme/app_colors.dart';
+import 'app_buttons.dart';
 
 /// Friendly empty state: tinted icon, title, message and an optional action.
 class EmptyState extends StatelessWidget {
@@ -30,17 +31,19 @@ class EmptyState extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
-              width: 80,
-              height: 80,
+              width: 88,
+              height: 88,
               decoration: BoxDecoration(
                 color: AppColors.primary.withValues(
-                  alpha: isLight ? 0.10 : 0.18,
+                  alpha: isLight ? 0.09 : 0.16,
                 ),
                 shape: BoxShape.circle,
               ),
-              child: Icon(icon, size: 36, color: AppColors.primary),
+              child: Center(
+                child: Icon(icon, size: 40, color: AppColors.primary),
+              ),
             ),
-            const SizedBox(height: 18),
+            const SizedBox(height: 20),
             Text(
               title,
               style: theme.textTheme.titleLarge?.copyWith(
@@ -48,17 +51,17 @@ class EmptyState extends StatelessWidget {
               ),
               textAlign: TextAlign.center,
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: 12),
             Text(
               message,
-              style: theme.textTheme.bodyMedium?.copyWith(height: 1.6),
+              style: theme.textTheme.bodyMedium?.copyWith(height: 1.7),
               textAlign: TextAlign.center,
             ),
             if (actionLabel != null && onAction != null) ...[
-              const SizedBox(height: 24),
+              const SizedBox(height: 26),
               SizedBox(
                 width: double.infinity,
-                child: FilledButton(
+                child: PrimaryButton(
                   onPressed: onAction,
                   child: Text(actionLabel!),
                 ),
@@ -87,12 +90,12 @@ class LoadingState extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             const SizedBox(
-              width: 34,
-              height: 34,
+              width: 40,
+              height: 40,
               child: CircularProgressIndicator(strokeWidth: 3),
             ),
             if (label != null) ...[
-              const SizedBox(height: 18),
+              const SizedBox(height: 20),
               Text(
                 label!,
                 style: theme.textTheme.bodyMedium,
@@ -123,19 +126,19 @@ class ErrorState extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
-              width: 80,
-              height: 80,
+              width: 88,
+              height: 88,
               decoration: BoxDecoration(
-                color: AppColors.danger.withValues(alpha: 0.10),
+                color: AppColors.danger.withValues(alpha: 0.09),
                 shape: BoxShape.circle,
               ),
               child: const Icon(
                 Icons.error_outline_rounded,
-                size: 36,
+                size: 40,
                 color: AppColors.danger,
               ),
             ),
-            const SizedBox(height: 18),
+            const SizedBox(height: 20),
             Text(
               'Something went wrong',
               style: theme.textTheme.titleLarge?.copyWith(
@@ -143,20 +146,19 @@ class ErrorState extends StatelessWidget {
               ),
               textAlign: TextAlign.center,
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: 12),
             Text(
               message,
-              style: theme.textTheme.bodyMedium?.copyWith(height: 1.6),
+              style: theme.textTheme.bodyMedium?.copyWith(height: 1.7),
               textAlign: TextAlign.center,
             ),
             if (onRetry != null) ...[
-              const SizedBox(height: 24),
+              const SizedBox(height: 26),
               SizedBox(
                 width: double.infinity,
-                child: OutlinedButton.icon(
+                child: SecondaryButton(
                   onPressed: onRetry,
-                  icon: const Icon(Icons.refresh_rounded),
-                  label: const Text('Try again'),
+                  child: const Text('Try again'),
                 ),
               ),
             ],

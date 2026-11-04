@@ -148,7 +148,7 @@ class SettingsScreenState extends State<SettingsScreen> {
                   ],
                 ),
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: 24),
               const SectionHeader(title: 'Account & sync'),
               AppCard(
                 padding: const EdgeInsets.all(8),
@@ -221,8 +221,8 @@ class SettingsScreenState extends State<SettingsScreen> {
                   ],
                 ),
               ),
-              const SizedBox(height: 20),
-              const SectionHeader(title: 'Your data'),
+              const SizedBox(height: 24),
+              const SectionHeader(title: 'Data'),
               AppCard(
                 padding: const EdgeInsets.all(8),
                 child: Column(
@@ -265,8 +265,8 @@ class SettingsScreenState extends State<SettingsScreen> {
                   ],
                 ),
               ),
-              const SizedBox(height: 20),
-              const SectionHeader(title: 'About'),
+              const SizedBox(height: 24),
+              const SectionHeader(title: 'About Moodly'),
               AppCard(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,

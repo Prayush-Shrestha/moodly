@@ -9,6 +9,7 @@ import '../../core/utils/formatters.dart';
 import '../../models/emotion.dart';
 import '../../models/mood.dart';
 import '../../models/mood_entry.dart';
+import '../../widgets/app_buttons.dart';
 import '../../widgets/confirm_dialog.dart';
 import '../../widgets/energy_selector.dart';
 import '../../widgets/emotion_chips.dart';
@@ -159,16 +160,16 @@ class _MoodCheckInScreenState extends State<MoodCheckInScreen> {
               AbsorbPointer(
                 absorbing: _saving,
                 child: ListView(
-                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 96),
+                  padding: const EdgeInsets.fromLTRB(20, 12, 20, 104),
                   children: [
                     _buildDateHeader(theme),
-                    const SizedBox(height: 20),
+                    const SizedBox(height: 24),
                     _buildMoodSection(theme),
-                    const SizedBox(height: 24),
+                    const SizedBox(height: 26),
                     _buildEmotionSection(theme),
-                    const SizedBox(height: 24),
+                    const SizedBox(height: 26),
                     _buildEnergySection(theme),
-                    const SizedBox(height: 24),
+                    const SizedBox(height: 26),
                     _buildNoteSection(theme),
                     const SizedBox(height: 32),
                   ],
@@ -186,12 +187,15 @@ class _MoodCheckInScreenState extends State<MoodCheckInScreen> {
         ),
         bottomNavigationBar: SafeArea(
           minimum: const EdgeInsets.fromLTRB(20, 8, 20, 16),
-          child: SizedBox(
-            height: 52,
-            child: FilledButton.icon(
-              onPressed: canSave ? _save : null,
-              icon: const Icon(Icons.check_rounded),
-              label: Text(_isEditing ? 'Save changes' : 'Save check-in'),
+          child: PrimaryButton(
+            onPressed: canSave ? _save : null,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(Icons.check_rounded, size: 20),
+                const SizedBox(width: 10),
+                Text(_isEditing ? 'Save changes' : 'Save check-in'),
+              ],
             ),
           ),
         ),
@@ -204,10 +208,13 @@ class _MoodCheckInScreenState extends State<MoodCheckInScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(Formatters.fullDate(_date), style: theme.textTheme.bodySmall),
-        const SizedBox(height: 4),
+        const SizedBox(height: 6),
         Text(
           _isEditing ? 'Update how this day felt' : 'How did this day feel?',
-          style: theme.textTheme.titleLarge,
+          style: theme.textTheme.headlineMedium?.copyWith(
+            fontWeight: FontWeight.w800,
+            letterSpacing: -0.3,
+          ),
         ),
       ],
     );
@@ -299,8 +306,8 @@ class _MoodCheckInScreenState extends State<MoodCheckInScreen> {
         const SectionHeader(title: 'Note (optional)'),
         TextField(
           controller: _noteController,
-          maxLines: 5,
-          minLines: 3,
+          maxLines: 6,
+          minLines: 4,
           textCapitalization: TextCapitalization.sentences,
           maxLength: 2000,
           decoration: InputDecoration(
@@ -322,14 +329,14 @@ class LoadingOverlay extends StatelessWidget {
   Widget build(BuildContext context) {
     return Center(
       child: Container(
-        padding: const EdgeInsets.all(22),
+        padding: const EdgeInsets.all(24),
         decoration: BoxDecoration(
           color: Theme.of(context).colorScheme.surface,
           shape: BoxShape.circle,
         ),
         child: const SizedBox(
-          width: 26,
-          height: 26,
+          width: 32,
+          height: 32,
           child: CircularProgressIndicator(strokeWidth: 3),
         ),
       ),

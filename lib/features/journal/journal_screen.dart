@@ -3,8 +3,10 @@ import 'package:flutter/material.dart';
 import '../../app.dart';
 import '../../core/utils/formatters.dart';
 import '../../models/journal_entry.dart';
-import '../../widgets/app_card.dart';
+import '../../widgets/app_buttons.dart';
+import '../../widgets/app_text_field.dart';
 import '../../widgets/confirm_dialog.dart';
+import '../../widgets/journal_entry_card.dart';
 import '../../widgets/status_views.dart';
 import 'journal_editor_screen.dart';
 import 'journal_reflection_screen.dart';
@@ -63,14 +65,14 @@ class JournalScreenState extends State<JournalScreen> {
 
   Future<void> _openEditor({JournalEntry? entry}) async {
     final saved = await Navigator.of(context).push<bool>(
-      MaterialPageRoute(builder: (_) => JournalEditorScreen(existing: entry)),
+      _MoodlyRoute(builder: (_) => JournalEditorScreen(existing: entry)),
     );
     if (saved == true && mounted) _load();
   }
 
   Future<void> _openDetail(JournalEntry entry) async {
     final changed = await Navigator.of(context).push<bool>(
-      MaterialPageRoute(builder: (_) => JournalDetailScreen(entry: entry)),
+      _MoodlyRoute(builder: (_) => JournalDetailScreen(entry: entry)),
     );
     if (changed == true && mounted) _load();
   }
@@ -111,10 +113,16 @@ class JournalScreenState extends State<JournalScreen> {
           padding: const EdgeInsets.fromLTRB(20, 0, 20, 0),
           child: SizedBox(
             height: 52,
-            child: FilledButton.icon(
+            child: PrimaryButton(
               onPressed: () => _openEditor(),
-              icon: const Icon(Icons.edit_rounded, size: 20),
-              label: const Text('New entry'),
+              child: const Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.edit_rounded, size: 20),
+                  SizedBox(width: 10),
+                  Text('New entry'),
+                ],
+              ),
             ),
           ),
         ),
@@ -124,28 +132,26 @@ class JournalScreenState extends State<JournalScreen> {
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
-              child: TextField(
+              child: AppTextField(
                 controller: _searchController,
+                hintText: 'Search your entries…',
+                prefixIcon: const Icon(Icons.search_rounded),
+                textInputAction: TextInputAction.search,
                 onChanged: (value) {
                   _query = value;
                   _load();
                 },
-                textInputAction: TextInputAction.search,
-                decoration: InputDecoration(
-                  hintText: 'Search your entries…',
-                  prefixIcon: const Icon(Icons.search_rounded),
-                  suffixIcon: _query.isEmpty
-                      ? null
-                      : IconButton(
-                          tooltip: 'Clear search',
-                          icon: const Icon(Icons.close_rounded),
-                          onPressed: () {
-                            _searchController.clear();
-                            _query = '';
-                            _load();
-                          },
-                        ),
-                ),
+                suffixIcon: _query.isEmpty
+                    ? null
+                    : IconButton(
+                        tooltip: 'Clear search',
+                        icon: const Icon(Icons.close_rounded),
+                        onPressed: () {
+                          _searchController.clear();
+                          _query = '';
+                          _load();
+                        },
+                      ),
               ),
             ),
             Expanded(child: _buildBody(theme)),
@@ -198,49 +204,10 @@ class JournalScreenState extends State<JournalScreen> {
               await _delete(entry);
               return false; // handled manually so the list can reload
             },
-            child: AppCard(
+            child: JournalEntryCard(
+              entry: entry,
               onTap: () => _openDetail(entry),
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            entry.displayTitle,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: theme.textTheme.titleMedium,
-                          ),
-                        ),
-                        IconButton(
-                          tooltip: 'Delete entry',
-                          visualDensity: VisualDensity.compact,
-                          icon: const Icon(
-                            Icons.delete_outline_rounded,
-                            size: 20,
-                          ),
-                          onPressed: () => _delete(entry),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      Formatters.mediumDate(entry.date),
-                      style: theme.textTheme.bodySmall,
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      entry.preview,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.bodyMedium,
-                    ),
-                  ],
-                ),
-              ),
+              onDelete: () => _delete(entry),
             ),
           );
         },
@@ -267,7 +234,7 @@ class JournalDetailScreen extends StatelessWidget {
             icon: const Icon(Icons.psychology_rounded),
             onPressed: () async {
               final navigated = await Navigator.of(context).push<bool>(
-                MaterialPageRoute(
+                _MoodlyRoute(
                   builder: (_) => JournalReflectionScreen(entry: entry),
                 ),
               );
@@ -281,7 +248,7 @@ class JournalDetailScreen extends StatelessWidget {
             icon: const Icon(Icons.edit_outlined),
             onPressed: () async {
               final saved = await Navigator.of(context).push<bool>(
-                MaterialPageRoute(
+                _MoodlyRoute(
                   builder: (_) => JournalEditorScreen(existing: entry),
                 ),
               );
@@ -325,27 +292,51 @@ class JournalDetailScreen extends StatelessWidget {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
           children: [
-            Text(entry.displayTitle, style: theme.textTheme.headlineLarge),
+            Text(
+              entry.displayTitle,
+              style: theme.textTheme.headlineLarge?.copyWith(
+                fontWeight: FontWeight.w800,
+                letterSpacing: -0.4,
+              ),
+            ),
             const SizedBox(height: 6),
             Text(
               Formatters.fullDate(entry.date),
-              style: theme.textTheme.bodySmall,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
             ),
             if (!entry.createdAt.isAtSameMomentAs(entry.updatedAt)) ...[
               const SizedBox(height: 2),
               Text(
                 'Edited ${Formatters.dateTime(entry.updatedAt)}',
-                style: theme.textTheme.bodySmall,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
               ),
             ],
-            const SizedBox(height: 20),
+            const SizedBox(height: 24),
             Text(
               entry.body,
-              style: theme.textTheme.bodyMedium?.copyWith(height: 1.7),
+              style: theme.textTheme.bodyMedium?.copyWith(height: 1.75),
             ),
           ],
         ),
       ),
     );
   }
+}
+
+/// Fade transition shared by Moodly's in-app navigations.
+class _MoodlyRoute<T> extends PageRouteBuilder<T> {
+  _MoodlyRoute({required WidgetBuilder builder})
+    : super(
+        pageBuilder: (context, animation, _) => builder(context),
+        transitionDuration: const Duration(milliseconds: 260),
+        reverseTransitionDuration: const Duration(milliseconds: 200),
+        transitionsBuilder: (context, animation, _, child) => FadeTransition(
+          opacity: CurvedAnimation(parent: animation, curve: Curves.easeOut),
+          child: child,
+        ),
+      );
 }

@@ -71,6 +71,14 @@ class InsightsScreenState extends State<InsightsScreen> {
     _load();
   }
 
+  Color _chartColor(ThemeData theme) => theme.brightness == Brightness.light
+      ? AppColors.primary
+      : AppColors.darkPrimary;
+
+  Color _mintColor(ThemeData theme) => theme.brightness == Brightness.light
+      ? AppColors.mint
+      : AppColors.darkMint;
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -94,7 +102,7 @@ class InsightsScreenState extends State<InsightsScreen> {
                       actionLabel: 'Check in now',
                       onAction: () async {
                         final saved = await Navigator.of(context).push<bool>(
-                          MaterialPageRoute(
+                          _MoodlyRoute(
                             builder: (_) => const MoodCheckInScreen(),
                           ),
                         );
@@ -141,6 +149,7 @@ class InsightsScreenState extends State<InsightsScreen> {
     final stats = _stats!;
     final avgMood = stats.averageMoodScore;
     final avgEnergy = stats.averageEnergy;
+    final chart = _chartColor(theme);
     return Row(
       children: [
         Expanded(
@@ -151,7 +160,7 @@ class InsightsScreenState extends State<InsightsScreen> {
                 ? 'No entries in range'
                 : (stats.dominantMood?.label ?? ''),
             icon: stats.dominantMood?.icon ?? Icons.mood_rounded,
-            color: stats.dominantMood?.color ?? AppColors.primary,
+            color: stats.dominantMood?.color ?? chart,
             sub:
                 'out of 5 · ${stats.totalEntries} '
                 '${stats.totalEntries == 1 ? 'check-in' : 'check-ins'}',
@@ -164,7 +173,7 @@ class InsightsScreenState extends State<InsightsScreen> {
             value: avgEnergy == null ? '—' : avgEnergy.toStringAsFixed(1),
             caption: '',
             icon: Icons.bolt_rounded,
-            color: AppColors.primary,
+            color: chart,
             sub: 'out of 5',
           ),
         ),
@@ -282,6 +291,7 @@ class InsightsScreenState extends State<InsightsScreen> {
     final stats = _stats!;
     final trend = stats.trend;
     final daily = _daily;
+    final chart = _chartColor(theme);
 
     return AppCard(
       child: Column(
@@ -296,7 +306,7 @@ class InsightsScreenState extends State<InsightsScreen> {
           const SizedBox(height: 14),
           Row(
             children: [
-              _TrendChip(trend: trend),
+              _TrendChip(trend: trend, chartColor: chart),
               const Spacer(),
               if (trend.currentAverage != null && trend.previousAverage != null)
                 Text(
@@ -307,7 +317,10 @@ class InsightsScreenState extends State<InsightsScreen> {
           ),
           if (daily.length >= 2) ...[
             const SizedBox(height: 16),
-            SizedBox(height: 140, child: _DailyTrendChart(spots: daily)),
+            SizedBox(
+              height: 140,
+              child: _DailyTrendChart(spots: daily, chartColor: chart),
+            ),
             const SizedBox(height: 6),
             Text(
               'Daily average over the last 14 days',
@@ -329,6 +342,7 @@ class InsightsScreenState extends State<InsightsScreen> {
     final stats = _stats!;
     final top = stats.topEmotions.take(5).toList();
     final maxCount = top.isEmpty ? 0 : top.first.value;
+    final mint = _mintColor(theme);
 
     return AppCard(
       child: Column(
@@ -368,7 +382,7 @@ class InsightsScreenState extends State<InsightsScreen> {
                         minHeight: 8,
                         backgroundColor:
                             theme.colorScheme.surfaceContainerHighest,
-                        color: theme.colorScheme.primary,
+                        color: mint,
                       ),
                     ),
                   ),
@@ -422,7 +436,7 @@ class InsightsScreenState extends State<InsightsScreen> {
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      'Notice: You have only ${stats.totalEntries} ${stats.totalEntries == 1 ? 'entry' : 'entries'} recorded in this timeframe. Early statistics may not yet reflect meaningful patterns. Patterns become clearer with consistent daily check-ins.',
+                      'Notice: You have ${stats.totalEntries} ${stats.totalEntries == 1 ? 'entry' : 'entries'} recorded in this timeframe. Early statistics may not yet reflect meaningful patterns. Patterns become clearer with consistent daily check-ins.',
                       style: theme.textTheme.bodySmall?.copyWith(fontSize: 12),
                     ),
                   ),
@@ -502,9 +516,10 @@ class _SummaryCard extends StatelessWidget {
 }
 
 class _TrendChip extends StatelessWidget {
-  const _TrendChip({required this.trend});
+  const _TrendChip({required this.trend, required this.chartColor});
 
   final MoodTrend trend;
+  final Color chartColor;
 
   @override
   Widget build(BuildContext context) {
@@ -513,7 +528,9 @@ class _TrendChip extends StatelessWidget {
       TrendDirection.improving => (
         Icons.trending_up_rounded,
         'Improving',
-        const Color(0xFF5DBFA0),
+        theme.brightness == Brightness.light
+            ? AppColors.mint
+            : AppColors.darkMint,
       ),
       TrendDirection.declining => (
         Icons.trending_down_rounded,
@@ -523,7 +540,7 @@ class _TrendChip extends StatelessWidget {
       TrendDirection.steady => (
         Icons.trending_flat_rounded,
         'Steady',
-        AppColors.primary,
+        chartColor,
       ),
       TrendDirection.unknown => (
         Icons.remove_rounded,
@@ -543,9 +560,10 @@ class _TrendChip extends StatelessWidget {
 }
 
 class _DailyTrendChart extends StatelessWidget {
-  const _DailyTrendChart({required this.spots});
+  const _DailyTrendChart({required this.spots, required this.chartColor});
 
   final List<MapEntry<DateTime, double>> spots;
+  final Color chartColor;
 
   @override
   Widget build(BuildContext context) {
@@ -624,11 +642,11 @@ class _DailyTrendChart extends StatelessWidget {
             isCurved: true,
             preventCurveOverShooting: true,
             barWidth: 3,
-            color: AppColors.primary,
+            color: chartColor,
             dotData: FlDotData(show: spots.length <= 8),
             belowBarData: BarAreaData(
               show: true,
-              color: AppColors.primary.withValues(alpha: 0.10),
+              color: chartColor.withValues(alpha: 0.10),
             ),
           ),
         ],
@@ -641,4 +659,18 @@ class _DailyTrendChart extends StatelessWidget {
     if (spots.length <= 8) return 2;
     return 3;
   }
+}
+
+/// Fade transition shared by Moodly's in-app navigations.
+class _MoodlyRoute<T> extends PageRouteBuilder<T> {
+  _MoodlyRoute({required WidgetBuilder builder})
+    : super(
+        pageBuilder: (context, animation, _) => builder(context),
+        transitionDuration: const Duration(milliseconds: 260),
+        reverseTransitionDuration: const Duration(milliseconds: 200),
+        transitionsBuilder: (context, animation, _, child) => FadeTransition(
+          opacity: CurvedAnimation(parent: animation, curve: Curves.easeOut),
+          child: child,
+        ),
+      );
 }

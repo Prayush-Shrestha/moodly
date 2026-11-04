@@ -61,7 +61,7 @@ class CalendarScreenState extends State<CalendarScreen> {
   Future<void> _openCheckIn(DateTime date) async {
     final existing = _byDate[AppDates.dateKey(date)];
     final saved = await Navigator.of(context).push<bool>(
-      MaterialPageRoute(
+      _MoodlyRoute(
         builder: (_) => MoodCheckInScreen(existing: existing, date: date),
       ),
     );
@@ -81,8 +81,9 @@ class CalendarScreenState extends State<CalendarScreen> {
             : ListView(
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
                 children: [
-                  _buildCalendar(theme),
                   const SizedBox(height: 16),
+                  _buildCalendar(theme),
+                  const SizedBox(height: 20),
                   _buildSelectedDay(theme),
                 ],
               ),
@@ -91,84 +92,90 @@ class CalendarScreenState extends State<CalendarScreen> {
   }
 
   Widget _buildCalendar(ThemeData theme) {
-    return TableCalendar<MoodEntry>(
-      locale: 'en_US',
-      firstDay: DateTime(2020, 1, 1),
-      lastDay: DateTime(2035, 12, 31),
-      focusedDay: _focusedDay,
-      selectedDayPredicate: (day) => AppDates.isSameDay(day, _selectedDay),
-      onDaySelected: (selectedDay, focusedDay) {
-        setState(() {
-          _selectedDay = AppDates.dateOnly(selectedDay);
-          _focusedDay = AppDates.dateOnly(focusedDay);
-        });
-      },
-      onPageChanged: (focusedDay) {
-        setState(() => _focusedDay = AppDates.dateOnly(focusedDay));
-      },
-      calendarFormat: CalendarFormat.month,
-      availableCalendarFormats: const {CalendarFormat.month: 'Month'},
-      startingDayOfWeek: StartingDayOfWeek.monday,
-      headerStyle: HeaderStyle(
-        formatButtonVisible: false,
-        titleCentered: true,
-        titleTextStyle: theme.textTheme.titleLarge!.copyWith(
-          fontWeight: FontWeight.w700,
-        ),
-        leftChevronIcon: Icon(
-          Icons.chevron_left_rounded,
-          color: theme.colorScheme.onSurface,
-        ),
-        rightChevronIcon: Icon(
-          Icons.chevron_right_rounded,
-          color: theme.colorScheme.onSurface,
-        ),
-        headerPadding: const EdgeInsets.symmetric(vertical: 14),
-        decoration: BoxDecoration(
-          color: theme.colorScheme.surfaceContainerHighest,
-          borderRadius: BorderRadius.circular(16),
-        ),
-      ),
-      daysOfWeekStyle: DaysOfWeekStyle(
-        weekdayStyle: theme.textTheme.bodySmall!.copyWith(
-          fontWeight: FontWeight.w600,
-        ),
-        weekendStyle: theme.textTheme.bodySmall!.copyWith(
-          fontWeight: FontWeight.w600,
-        ),
-      ),
-      calendarStyle: CalendarStyle(
-        todayDecoration: BoxDecoration(
-          color: AppColors.primary.withValues(alpha: 0.10),
-          shape: BoxShape.circle,
-        ),
-        todayTextStyle: TextStyle(
-          color: theme.colorScheme.onSurface,
-          fontWeight: FontWeight.w700,
-        ),
-        selectedDecoration: BoxDecoration(
-          color: AppColors.primary,
-          shape: BoxShape.circle,
-        ),
-        selectedTextStyle: const TextStyle(
-          color: Colors.white,
-          fontWeight: FontWeight.w700,
-        ),
-        defaultTextStyle: TextStyle(color: theme.colorScheme.onSurface),
-        weekendTextStyle: TextStyle(color: theme.colorScheme.onSurface),
-        outsideTextStyle: TextStyle(color: theme.colorScheme.onSurfaceVariant),
-        cellMargin: const EdgeInsets.all(6),
-      ),
-      calendarBuilders: CalendarBuilders<MoodEntry>(
-        selectedBuilder: (context, day, _) =>
-            _buildDayCell(day, selected: true),
-        todayBuilder: (context, day, _) {
-          if (AppDates.isSameDay(day, _selectedDay)) return null;
-          return _buildDayCell(day, today: true);
+    return AppCard(
+      margin: EdgeInsets.zero,
+      child: TableCalendar<MoodEntry>(
+        locale: 'en_US',
+        firstDay: DateTime(2020, 1, 1),
+        lastDay: DateTime(2035, 12, 31),
+        focusedDay: _focusedDay,
+        selectedDayPredicate: (day) => AppDates.isSameDay(day, _selectedDay),
+        onDaySelected: (selectedDay, focusedDay) {
+          setState(() {
+            _selectedDay = AppDates.dateOnly(selectedDay);
+            _focusedDay = AppDates.dateOnly(focusedDay);
+          });
         },
-        // Every normal day uses the same cell so the date number always
-        // remains visible. Mood days add the emoji inside the same circle.
-        defaultBuilder: (context, day, _) => _buildDayCell(day),
+        onPageChanged: (focusedDay) {
+          setState(() => _focusedDay = AppDates.dateOnly(focusedDay));
+        },
+        calendarFormat: CalendarFormat.month,
+        availableCalendarFormats: const {CalendarFormat.month: 'Month'},
+        startingDayOfWeek: StartingDayOfWeek.monday,
+        headerStyle: HeaderStyle(
+          formatButtonVisible: false,
+          titleCentered: true,
+          titleTextStyle: theme.textTheme.titleLarge!.copyWith(
+            fontWeight: FontWeight.w800,
+            letterSpacing: -0.4,
+          ),
+          leftChevronIcon: Icon(
+            Icons.chevron_left_rounded,
+            color: theme.colorScheme.onSurface,
+          ),
+          rightChevronIcon: Icon(
+            Icons.chevron_right_rounded,
+            color: theme.colorScheme.onSurface,
+          ),
+          headerPadding: const EdgeInsets.symmetric(vertical: 16),
+          decoration: BoxDecoration(
+            color: theme.colorScheme.surfaceContainerHighest,
+            borderRadius: BorderRadius.circular(16),
+          ),
+        ),
+        daysOfWeekStyle: DaysOfWeekStyle(
+          weekdayStyle: theme.textTheme.bodySmall!.copyWith(
+            fontWeight: FontWeight.w600,
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+          weekendStyle: theme.textTheme.bodySmall!.copyWith(
+            fontWeight: FontWeight.w600,
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+        ),
+        calendarStyle: CalendarStyle(
+          todayDecoration: BoxDecoration(
+            color: AppColors.primary.withValues(alpha: 0.10),
+            shape: BoxShape.circle,
+          ),
+          todayTextStyle: TextStyle(
+            color: theme.colorScheme.onSurface,
+            fontWeight: FontWeight.w700,
+          ),
+          selectedDecoration: BoxDecoration(
+            color: AppColors.primary,
+            shape: BoxShape.circle,
+          ),
+          selectedTextStyle: const TextStyle(
+            color: Colors.white,
+            fontWeight: FontWeight.w700,
+          ),
+          defaultTextStyle: TextStyle(color: theme.colorScheme.onSurface),
+          weekendTextStyle: TextStyle(color: theme.colorScheme.onSurface),
+          outsideTextStyle: TextStyle(
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+          cellMargin: const EdgeInsets.all(6),
+        ),
+        calendarBuilders: CalendarBuilders<MoodEntry>(
+          selectedBuilder: (context, day, _) =>
+              _buildDayCell(day, selected: true),
+          todayBuilder: (context, day, _) {
+            if (AppDates.isSameDay(day, _selectedDay)) return null;
+            return _buildDayCell(day, today: true);
+          },
+          defaultBuilder: (context, day, _) => _buildDayCell(day),
+        ),
       ),
     );
   }
@@ -215,7 +222,7 @@ class CalendarScreenState extends State<CalendarScreen> {
                 ),
             ],
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 16),
           if (entry != null)
             MoodEntryCard(entry: entry, showDate: false)
           else if (isFuture)
@@ -235,4 +242,18 @@ class CalendarScreenState extends State<CalendarScreen> {
       ),
     );
   }
+}
+
+/// Fade transition shared by Moodly's in-app navigations.
+class _MoodlyRoute<T> extends PageRouteBuilder<T> {
+  _MoodlyRoute({required WidgetBuilder builder})
+    : super(
+        pageBuilder: (context, animation, _) => builder(context),
+        transitionDuration: const Duration(milliseconds: 260),
+        reverseTransitionDuration: const Duration(milliseconds: 200),
+        transitionsBuilder: (context, animation, _, child) => FadeTransition(
+          opacity: CurvedAnimation(parent: animation, curve: Curves.easeOut),
+          child: child,
+        ),
+      );
 }

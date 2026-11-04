@@ -260,7 +260,7 @@ class PrivacyScreenState extends State<PrivacyScreen> {
                     Icon(
                       Icons.info_outline_rounded,
                       size: 18,
-                      color: AppColors.primary,
+                      color: theme.colorScheme.primary,
                     ),
                     const SizedBox(width: 8),
                     Expanded(
@@ -316,7 +316,11 @@ class _StatusRow extends StatelessWidget {
                         ? Icons.check_circle_rounded
                         : Icons.remove_circle_outline,
                     size: 14,
-                    color: ok ? AppColors.mint : theme.colorScheme.outline,
+                    color: ok
+                        ? (theme.brightness == Brightness.light
+                              ? AppColors.mint
+                              : AppColors.darkMint)
+                        : theme.colorScheme.outline,
                   ),
                   const SizedBox(width: 6),
                   Expanded(
@@ -344,7 +348,7 @@ class _DataLine extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(icon, size: 18, color: AppColors.primary),
+        Icon(icon, size: 18, color: theme.colorScheme.primary),
         const SizedBox(width: 10),
         Expanded(
           child: Text(

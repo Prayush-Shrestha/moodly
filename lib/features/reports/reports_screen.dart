@@ -174,7 +174,7 @@ class ReportsScreenState extends State<ReportsScreen> {
                       report.kind == MoodReport.kindWeekly
                           ? Icons.view_week_rounded
                           : Icons.calendar_month_rounded,
-                      color: AppColors.primary,
+                      color: theme.colorScheme.primary,
                     ),
                     title: Text(report.periodLabel),
                     subtitle: Text(

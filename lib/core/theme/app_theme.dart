@@ -274,8 +274,8 @@ abstract final class AppTheme {
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       ),
       progressIndicatorTheme: ProgressIndicatorThemeData(color: brandPrimary),
-      floatingActionButtonTheme: const FloatingActionButtonThemeData(
-        backgroundColor: Color(0xFF7655C9),
+      floatingActionButtonTheme: FloatingActionButtonThemeData(
+        backgroundColor: brandPrimary,
         foregroundColor: Colors.white,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.all(Radius.circular(16)),

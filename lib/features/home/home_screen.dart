@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:sqflite/sqflite.dart';
 
 import '../../app.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/date_utils.dart';
+
+import 'package:sqflite/sqflite.dart';
+
 import '../../core/utils/formatters.dart';
 import '../../models/insight_card.dart';
 import '../../models/mood_entry.dart';
@@ -11,6 +13,8 @@ import '../../services/insight_generation_service.dart';
 import '../../services/mood_analytics_service.dart';
 import '../../services/mood_pattern_service.dart';
 import '../../widgets/app_card.dart';
+import '../../widgets/app_buttons.dart';
+import '../../widgets/insight_card.dart';
 import '../../widgets/logo_mark.dart';
 import '../../widgets/mood_display.dart';
 import '../../widgets/section_header.dart';
@@ -87,7 +91,7 @@ class HomeScreenState extends State<HomeScreen> {
 
   Future<void> _openCheckIn({MoodEntry? existing, DateTime? date}) async {
     final saved = await Navigator.of(context).push<bool>(
-      MaterialPageRoute(
+      _MoodlyRoute(
         builder: (_) => MoodCheckInScreen(existing: existing, date: date),
       ),
     );
@@ -106,18 +110,31 @@ class HomeScreenState extends State<HomeScreen> {
               : _error != null
               ? ErrorState(message: _error.toString(), onRetry: refresh)
               : ListView(
-                  padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
+                  padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
                   children: [
                     _buildHeader(theme),
-                    const SizedBox(height: 20),
+                    const SizedBox(height: 24),
                     AnimatedSection(child: _buildTodayCard(theme)),
-                    const SizedBox(height: 16),
-                    AnimatedSection(child: _buildWeekSummary(theme)),
                     const SizedBox(height: 20),
+                    AnimatedSection(child: _buildWeekSummary(theme)),
+                    const SizedBox(height: 24),
                     if (_homeInsight != null) ...[
                       SectionHeader(title: 'Your insight'),
-                      AnimatedSection(child: _buildHomeInsightCard(theme)),
-                      const SizedBox(height: 20),
+                      AnimatedSection(
+                        child: MoodInsightCard(
+                          icon: _insightIcon(_homeInsight!.type),
+                          title: _homeInsight!.title,
+                          description: _homeInsight!.description,
+                          color: _homeInsight!.typeColor,
+                          evidence: _homeInsight!.evidence,
+                          onTap: () => Navigator.of(context).push(
+                            _MoodlyRoute(
+                              builder: (_) => const AiInsightsScreen(),
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 24),
                     ],
                     SectionHeader(
                       title: 'Recent check-ins',
@@ -125,7 +142,7 @@ class HomeScreenState extends State<HomeScreen> {
                       onAction: () => widget.onOpenTab(1),
                     ),
                     AnimatedSection(child: _buildRecent(theme)),
-                    const SizedBox(height: 20),
+                    const SizedBox(height: 24),
                     SectionHeader(title: 'Explore'),
                     AnimatedSection(child: _buildQuickLinks(theme)),
                   ],
@@ -138,6 +155,7 @@ class HomeScreenState extends State<HomeScreen> {
   Widget _buildHeader(ThemeData theme) {
     final now = DateTime.now();
     return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         Expanded(
           child: Column(
@@ -147,15 +165,21 @@ class HomeScreenState extends State<HomeScreen> {
                 AppDates.greeting(now),
                 style: theme.textTheme.headlineLarge?.copyWith(
                   fontWeight: FontWeight.w800,
+                  letterSpacing: -0.4,
                 ),
               ),
               const SizedBox(height: 4),
-              Text(Formatters.longDate(now), style: theme.textTheme.bodySmall),
+              Text(
+                Formatters.longDate(now),
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
             ],
           ),
         ),
         const SizedBox(width: 12),
-        const LogoMark(size: 44),
+        const LogoMark(size: 44, withShadow: false),
       ],
     );
   }
@@ -168,26 +192,59 @@ class HomeScreenState extends State<HomeScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              'How are you feeling today?',
-              style: theme.textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
+            Row(
+              children: [
+                Container(
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(
+                    color: AppColors.primary.withValues(alpha: 0.10),
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: const Center(
+                    child: Icon(
+                      Icons.add_reaction_rounded,
+                      color: AppColors.primary,
+                      size: 22,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'How are you feeling today?',
+                        style: theme.textTheme.titleLarge?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        'Take a moment to check in with yourself.',
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ),
-            const SizedBox(height: 8),
-            Text(
-              'Take a moment to check in with yourself.',
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
-            ),
-            const SizedBox(height: 20),
+            const SizedBox(height: 22),
             SizedBox(
               width: double.infinity,
-              child: FilledButton.icon(
+              child: PrimaryButton(
                 onPressed: () => _openCheckIn(),
-                icon: const Icon(Icons.add_reaction_outlined),
-                label: const Text('Check in'),
+                child: const Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.add_reaction_rounded, size: 18),
+                    SizedBox(width: 8),
+                    Text('Check in'),
+                  ],
+                ),
               ),
             ),
           ],
@@ -204,14 +261,13 @@ class HomeScreenState extends State<HomeScreen> {
             children: [
               Text("Today's mood", style: theme.textTheme.bodySmall),
               const Spacer(),
-              TextButton.icon(
+              GhostButton(
                 onPressed: () => _openCheckIn(existing: entry),
-                icon: const Icon(Icons.edit_outlined, size: 18),
-                label: const Text('Edit'),
+                child: const Text('Edit'),
               ),
             ],
           ),
-          const SizedBox(height: 2),
+          const SizedBox(height: 14),
           MoodEntryCard(entry: entry, showDate: false),
         ],
       ),
@@ -248,9 +304,9 @@ class HomeScreenState extends State<HomeScreen> {
               ),
             ],
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 18),
           SizedBox(
-            height: 40,
+            height: 44,
             child: Row(
               children: [
                 for (var i = 0; i < days.length; i++) ...[
@@ -258,114 +314,41 @@ class HomeScreenState extends State<HomeScreen> {
                     date: days[i],
                     entry: byDay[AppDates.dateKey(days[i])],
                   ),
-                  if (i < days.length - 1) const SizedBox(width: 10),
+                  if (i < days.length - 1) const SizedBox(width: 8),
                 ],
               ],
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 18),
           Wrap(
-            spacing: 20,
-            runSpacing: 12,
+            spacing: 24,
+            runSpacing: 14,
             children: [
               _MiniStat(
                 label: 'Avg mood',
                 value: avgScore == null
                     ? '—'
                     : '${avgScore.toStringAsFixed(1)} / 5',
+                icon: Icons.mood_rounded,
               ),
               _MiniStat(
                 label: 'Avg energy',
                 value: avgEnergy == null
                     ? '—'
                     : '${avgEnergy.toStringAsFixed(1)} / 5',
+                icon: Icons.bolt_rounded,
               ),
-              _MiniStat(label: 'Streak', value: '$_streak', caption: 'days'),
+              _MiniStat(
+                label: 'Streak',
+                value: '$_streak',
+                caption: 'days',
+                icon: Icons.local_fire_department_rounded,
+              ),
             ],
           ),
         ],
       ),
     );
-  }
-
-  Widget _buildHomeInsightCard(ThemeData theme) {
-    final insight = _homeInsight!;
-    final color = insight.typeColor;
-    return AppCard(
-      color: color.withValues(alpha: 0.08),
-      borderColor: color.withValues(alpha: 0.25),
-      child: InkWell(
-        onTap: () => Navigator.of(context)
-            .push(MaterialPageRoute(builder: (_) => const AiInsightsScreen())),
-        borderRadius: BorderRadius.circular(16),
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                width: 44,
-                height: 44,
-                decoration: BoxDecoration(
-                  color: color.withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Center(
-                  child: Icon(
-                    _insightIcon(insight.type),
-                    color: color,
-                    size: 22,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      insight.title,
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      insight.description,
-                      style: theme.textTheme.bodyMedium,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 10),
-              Icon(
-                Icons.chevron_right_rounded,
-                color: color.withValues(alpha: 0.7),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  IconData _insightIcon(InsightType type) {
-    switch (type) {
-      case InsightType.mood:
-        return Icons.mood_rounded;
-      case InsightType.energy:
-        return Icons.bolt_rounded;
-      case InsightType.emotion:
-        return Icons.favorite_rounded;
-      case InsightType.consistency:
-        return Icons.repeat_rounded;
-      case InsightType.journal:
-        return Icons.menu_book_rounded;
-    }
   }
 
   Widget _buildRecent(ThemeData theme) {
@@ -404,33 +387,52 @@ class HomeScreenState extends State<HomeScreen> {
 
   Widget _buildQuickLinks(ThemeData theme) {
     return Wrap(
-      spacing: 10,
-      runSpacing: 10,
+      spacing: 12,
+      runSpacing: 12,
       children: [
         _QuickLink(
           icon: Icons.calendar_month_outlined,
           label: 'Calendar',
+          color: theme.colorScheme.primary,
           onTap: () => widget.onOpenTab(1),
         ),
         _QuickLink(
           icon: Icons.menu_book_outlined,
           label: 'Journal',
+          color: theme.colorScheme.primary,
           onTap: () => widget.onOpenTab(2),
         ),
         _QuickLink(
           icon: Icons.insights_rounded,
           label: 'Insights',
+          color: theme.colorScheme.primary,
           onTap: () => widget.onOpenTab(3),
         ),
         _QuickLink(
           icon: Icons.psychology_rounded,
           label: 'AI Insights',
-          onTap: () => Navigator.of(
-            context,
-          ).push(MaterialPageRoute(builder: (_) => const AiInsightsScreen())),
+          color: theme.colorScheme.primary,
+          onTap: () =>
+              Navigator.of(context)
+                  .push(_MoodlyRoute(builder: (_) => const AiInsightsScreen())),
         ),
       ],
     );
+  }
+}
+
+IconData _insightIcon(InsightType type) {
+  switch (type) {
+    case InsightType.mood:
+      return Icons.mood_rounded;
+    case InsightType.energy:
+      return Icons.bolt_rounded;
+    case InsightType.emotion:
+      return Icons.favorite_rounded;
+    case InsightType.consistency:
+      return Icons.repeat_rounded;
+    case InsightType.journal:
+      return Icons.menu_book_rounded;
   }
 }
 
@@ -450,8 +452,8 @@ class _DayDot extends StatelessWidget {
           ? 'No check-in on ${Formatters.mediumDate(date)}'
           : '${Formatters.mediumDate(date)}: ${mood.label}',
       child: Container(
-        width: 34,
-        height: 34,
+        width: 40,
+        height: 40,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
           color: mood == null
@@ -463,18 +465,24 @@ class _DayDot extends StatelessWidget {
         ),
         child: mood == null
             ? null
-            : Center(child: Icon(mood.icon, size: 16, color: mood.color)),
+            : Center(child: Icon(mood.icon, size: 18, color: mood.color)),
       ),
     );
   }
 }
 
 class _MiniStat extends StatelessWidget {
-  const _MiniStat({required this.label, required this.value, this.caption});
+  const _MiniStat({
+    required this.label,
+    required this.value,
+    this.caption,
+    this.icon,
+  });
 
   final String label;
   final String value;
   final String? caption;
+  final IconData? icon;
 
   @override
   Widget build(BuildContext context) {
@@ -482,8 +490,21 @@ class _MiniStat extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(value, style: theme.textTheme.titleMedium),
-        const SizedBox(height: 2),
+        Row(
+          children: [
+            if (icon != null) ...[
+              Icon(icon, size: 16, color: theme.colorScheme.primary),
+              const SizedBox(width: 6),
+            ],
+            Text(
+              value,
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 3),
         Text(label, style: theme.textTheme.bodySmall),
         if (caption != null) ...[
           const SizedBox(height: 2),
@@ -498,41 +519,61 @@ class _QuickLink extends StatelessWidget {
   const _QuickLink({
     required this.icon,
     required this.label,
+    required this.color,
     required this.onTap,
   });
 
   final IconData icon;
   final String label;
+  final Color color;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Material(
-      color: theme.colorScheme.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: BorderSide(color: theme.colorScheme.outlineVariant),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 10),
-          child: Column(
-            children: [
-              Icon(icon, color: AppColors.primary, size: 24),
-              const SizedBox(height: 8),
-              Text(
-                label,
-                style: theme.textTheme.bodySmall?.copyWith(
-                  fontWeight: FontWeight.w600,
-                ),
+    return AppCard(
+      margin: EdgeInsets.zero,
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 12),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(
+                color: color.withValues(alpha: 0.10),
+                borderRadius: BorderRadius.circular(14),
               ),
-            ],
-          ),
+              child: Icon(icon, color: color, size: 22),
+            ),
+            const SizedBox(height: 10),
+            Text(
+              label,
+              style: theme.textTheme.bodySmall?.copyWith(
+                fontWeight: FontWeight.w600,
+              ),
+              textAlign: TextAlign.center,
+            ),
+          ],
         ),
       ),
     );
   }
+}
+
+/// Fade transition shared by Moodly's in-app navigations. Subtle and quick so
+/// it never delays interaction.
+class _MoodlyRoute<T> extends PageRouteBuilder<T> {
+  _MoodlyRoute({required WidgetBuilder builder})
+    : super(
+        pageBuilder: (context, animation, _) => builder(context),
+        transitionDuration: const Duration(milliseconds: 260),
+        reverseTransitionDuration: const Duration(milliseconds: 200),
+        transitionsBuilder: (context, animation, _, child) => FadeTransition(
+          opacity: CurvedAnimation(parent: animation, curve: Curves.easeOut),
+          child: child,
+        ),
+      );
 }

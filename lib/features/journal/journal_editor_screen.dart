@@ -3,8 +3,11 @@ import 'package:intl/intl.dart';
 import 'package:sqflite/sqflite.dart';
 
 import '../../app.dart';
+import '../../core/theme/app_colors.dart';
 import '../../core/utils/date_utils.dart';
 import '../../models/journal_entry.dart';
+import '../../widgets/app_buttons.dart';
+import '../../widgets/app_text_field.dart';
 import '../../widgets/confirm_dialog.dart';
 import '../../widgets/section_header.dart';
 
@@ -135,17 +138,13 @@ class _JournalEditorScreenState extends State<JournalEditorScreen> {
           child: AbsorbPointer(
             absorbing: _saving,
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(20, 8, 20, 96),
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 100),
               children: [
-                TextField(
+                AppTextField(
                   controller: _titleController,
-                  textCapitalization: TextCapitalization.sentences,
-                  maxLength: 120,
-                  decoration: const InputDecoration(
-                    hintText: 'Title (optional)',
-                    counterText: '',
-                  ),
+                  hintText: 'Title (optional)',
                   style: theme.textTheme.titleLarge,
+                  onChanged: (_) => setState(() {}),
                 ),
                 const SizedBox(height: 12),
                 InkWell(
@@ -157,36 +156,36 @@ class _JournalEditorScreenState extends State<JournalEditorScreen> {
                       prefixIcon: Icon(Icons.event_outlined),
                       suffixIcon: Icon(Icons.arrow_drop_down_rounded),
                     ),
-                    child: Text(DateFormat('EEEE, MMMM d, y').format(_date)),
+                    child: Text(
+                      DateFormat('EEEE, MMMM d, y').format(_date),
+                      style: theme.textTheme.bodyMedium,
+                    ),
                   ),
                 ),
-                const SizedBox(height: 20),
+                const SizedBox(height: 24),
                 const SectionHeader(title: 'Entry'),
-                TextField(
+                AppTextField(
                   controller: _bodyController,
+                  hintText: 'What is on your mind?',
                   maxLines: 12,
                   minLines: 6,
-                  textCapitalization: TextCapitalization.sentences,
-                  decoration: const InputDecoration(
-                    hintText: 'What is on your mind?',
-                  ),
+                  onChanged: (_) => setState(() {}),
                 ),
                 if (_validationError != null) ...[
                   const SizedBox(height: 10),
                   Text(
                     _validationError!,
                     style: theme.textTheme.bodySmall?.copyWith(
-                      color: theme.colorScheme.error,
+                      color: AppColors.danger,
                     ),
                   ),
                 ],
                 const SizedBox(height: 32),
                 SizedBox(
                   height: 52,
-                  child: FilledButton.icon(
+                  child: PrimaryButton(
                     onPressed: _saving ? null : _save,
-                    icon: const Icon(Icons.check_rounded),
-                    label: Text(_isEditing ? 'Save changes' : 'Save entry'),
+                    child: Text(_isEditing ? 'Save changes' : 'Save entry'),
                   ),
                 ),
               ],

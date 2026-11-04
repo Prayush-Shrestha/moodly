@@ -500,11 +500,11 @@ class _AiInsightsScreenState extends State<AiInsightsScreen> {
                     isCurved: true,
                     preventCurveOverShooting: true,
                     barWidth: 3,
-                    color: AppColors.primary,
+                    color: theme.colorScheme.primary,
                     dotData: FlDotData(show: daily.length <= 8),
                     belowBarData: BarAreaData(
                       show: true,
-                      color: AppColors.primary.withValues(alpha: 0.10),
+                      color: theme.colorScheme.primary.withValues(alpha: 0.10),
                     ),
                   ),
                 ],
@@ -533,7 +533,7 @@ class _AiInsightsScreenState extends State<AiInsightsScreen> {
                 Icon(
                   Icons.info_outline_rounded,
                   size: 18,
-                  color: AppColors.primary,
+                  color: theme.colorScheme.primary,
                 ),
                 const SizedBox(width: 8),
                 Text(
