@@ -31,7 +31,6 @@ class _JournalEditorScreenState extends State<JournalEditorScreen> {
   bool _dirty = false;
   String? _validationError;
   late final Set<String> _activityTags;
-  String _cleanTitle = '';
 
   bool get _isEditing => widget.existing != null;
 
@@ -57,9 +56,14 @@ class _JournalEditorScreenState extends State<JournalEditorScreen> {
 
   /// Builds the full title with activity tags prepended.
   String buildTitleWithTags() {
-    if (_activityTags.isEmpty) return _cleanTitle;
-    final tagStr = _activityTags.toList().map((t) => '#$t').join(' ');
-    return '$tagStr $_cleanTitle'.trim();
+    final cleanTitle = stripTagsFromTitle(_titleController.text);
+    final tags = {
+      ..._activityTags,
+      ...parseTagsFromTitle(_titleController.text),
+    };
+    if (tags.isEmpty) return cleanTitle;
+    final tagStr = tags.toList().map((t) => '#$t').join(' ');
+    return '$tagStr $cleanTitle'.trim();
   }
 
   @override
@@ -67,7 +71,6 @@ class _JournalEditorScreenState extends State<JournalEditorScreen> {
     super.initState();
     final existing = widget.existing;
     final existingTitle = existing?.title ?? '';
-    _cleanTitle = stripTagsFromTitle(existingTitle);
     _activityTags = parseTagsFromTitle(existingTitle);
     _titleController = TextEditingController(text: existingTitle);
     _bodyController = TextEditingController(text: existing?.body ?? '');

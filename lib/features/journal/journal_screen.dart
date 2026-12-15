@@ -297,14 +297,17 @@ class JournalScreenState extends State<JournalScreen> {
     if (_error != null) return ErrorState(message: _error!, onRetry: _load);
 
     if (_entries.isEmpty) {
-      return EmptyState(
-        icon: Icons.menu_book_outlined,
-        title: _query.isEmpty ? 'Your journal is empty' : 'No matches',
-        message: _query.isEmpty
-            ? 'Write freely about your day — journal entries are private and stored on this device.'
-            : 'Nothing matches "$_query". Try a different search.',
-        actionLabel: _query.isEmpty ? 'Write your first entry' : null,
-        onAction: _query.isEmpty ? () => _openEditor() : null,
+      return SingleChildScrollView(
+        padding: const EdgeInsets.only(bottom: 100),
+        child: EmptyState(
+          icon: Icons.menu_book_outlined,
+          title: _query.isEmpty ? 'Your journal is empty' : 'No matches',
+          message: _query.isEmpty
+              ? 'Write freely about your day — journal entries are private and stored on this device.'
+              : 'Nothing matches "$_query". Try a different search.',
+          actionLabel: _query.isEmpty ? 'Write your first entry' : null,
+          onAction: _query.isEmpty ? () => _openEditor() : null,
+        ),
       );
     }
 
