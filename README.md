@@ -1,5 +1,8 @@
 # Moodly — Your Daily Mood
 
+[![CI](https://github.com/Prayush-Shrestha/moodly/actions/workflows/ci.yml/badge.svg)](https://github.com/Prayush-Shrestha/moodly/actions/workflows/ci.yml)
+[![Android Demo Release](https://img.shields.io/badge/Android%20Demo-v1.0.0--demo-7655C9?logo=android&logoColor=white)](https://github.com/Prayush-Shrestha/moodly/releases/tag/v1.0.0-demo)
+
 A calm, premium, **local-first** Flutter app for tracking your daily mood and
 reflecting on patterns over time. Moodly records one mood check-in per day,
 keeps a standalone journal, generates explainable insights and reports, and
@@ -11,10 +14,35 @@ rule-based insights, reflections, exports and the Signature Lavender design —
 still works **fully offline and without an account**. The backend is an
 enhancement, not a dependency.
 
-> **Verified state on this machine (2026-11-01):**
+## Download Android Demo
+
+- **Release page:** [Moodly `v1.0.0-demo` on GitHub Releases](https://github.com/Prayush-Shrestha/moodly/releases/tag/v1.0.0-demo)
+- **Direct APK download:** [`moodly-v1.0.0-android-debug-signed.apk`](https://github.com/Prayush-Shrestha/moodly/releases/download/v1.0.0-demo/moodly-v1.0.0-android-debug-signed.apk) (`v1.0.0+1`, debug-signed release build for sideloading — see the release notes for signing details)
+
+### Try it offline
+
+1. Download `moodly-v1.0.0-android-debug-signed.apk` on your Android phone (or install via `adb install moodly-v1.0.0-android-debug-signed.apk`).
+2. Enable **Install unknown apps** if Android prompts you, then install Moodly.
+3. Turn on **Airplane mode** (or disable Wi-Fi and mobile data) before opening the app.
+4. Launch Moodly — **no sign-in is required**.
+5. Tap **Check in** to save today's mood, emotions, energy level, and a note.
+6. Switch to the **Journal** tab, tap **New entry**, write a reflection, and tap **Save entry**.
+7. **Force-stop** Moodly from Android App Info (or swipe it away from recents) and reopen it while still offline: both your mood check-in and journal entry persist locally in SQLite and open immediately.
+
+> **Offline vs. Backend:** Mood check-ins, calendar, standalone journal + search, charts, local rule-based insights/reflections, weekly/monthly local reports, theme switching, and JSON export all work **100% offline**. Accounts, manual cloud sync, and remote AI narratives require the optional FastAPI backend (see [What works when](#what-works-when)).
+
+### Offline walkthrough
+
+Verified on an Android Pixel 6 emulator (`v1.0.0+1`) with Airplane mode enabled from first launch through force-stop and reopen (all entries fictional):
+
+| 1. First launch (offline) | 2. Mood saved offline | 3. Journal saved offline | 4. Home after force-stop | 5. Journal reopened offline |
+| --- | --- | --- | --- | --- |
+| ![First launch offline](docs/screenshots/01_offline_home.png) | ![Mood saved offline](docs/screenshots/02_mood_saved_offline.png) | ![Journal saved offline](docs/screenshots/03_journal_saved_offline.png) | ![Home persisted after force-stop](docs/screenshots/04_persisted_home_after_restart.png) | ![Journal detail persisted after force-stop](docs/screenshots/05_persisted_journal_detail.png) |
+
+> **Verified state:**
 >
-> - Flutter: `flutter analyze` clean, **168/168 tests passing**.
-> - Backend: **55/55 pytest tests passing**; live server checked at
+> - Flutter: `flutter analyze` clean, **174/174 tests passing** (automated via [GitHub Actions CI](.github/workflows/ci.yml)).
+> - Backend: **55/55 pytest tests passing** (automated via [GitHub Actions CI](.github/workflows/ci.yml)); live server checked at
 >   `/docs`, `/health` and `/ai/status`.
 > - Database: the backend runs on **SQLite** by default. PostgreSQL is
 >   supported by configuration (driver installed, migration prepared) but is
@@ -629,16 +657,15 @@ message}]}` and never echo input values.
 
 ## Screenshots
 
-> Placeholder images — drop real captures in `docs/screenshots/` and reference
-> them here once available.
+Verified captures from the offline Android demo walkthrough (`v1.0.0+1`, Airplane mode enabled, fictional entries):
 
-| Home | Check-in | Calendar |
+| Home (first launch) | Home (mood saved) | Journal (entry saved) |
 | --- | --- | --- |
-| ![home](docs/screenshots/home.png) | ![check-in](docs/screenshots/check_in.png) | ![calendar](docs/screenshots/calendar.png) |
+| ![First launch offline](docs/screenshots/01_offline_home.png) | ![Mood saved offline](docs/screenshots/02_mood_saved_offline.png) | ![Journal saved offline](docs/screenshots/03_journal_saved_offline.png) |
 
-| Journal | Insights | Settings |
-| --- | --- | --- |
-| ![journal](docs/screenshots/journal.png) | ![insights](docs/screenshots/insights.png) | ![settings](docs/screenshots/settings.png) |
+| Home (after force-stop) | Journal detail (after force-stop) |
+| --- | --- |
+| ![Home persisted after force-stop](docs/screenshots/04_persisted_home_after_restart.png) | ![Journal detail persisted after force-stop](docs/screenshots/05_persisted_journal_detail.png) |
 
 ---
 

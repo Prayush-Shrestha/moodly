@@ -156,6 +156,7 @@ class CalendarScreenState extends State<CalendarScreen> {
         },
         calendarFormat: CalendarFormat.month,
         availableCalendarFormats: const {CalendarFormat.month: 'Month'},
+        availableGestures: AvailableGestures.horizontalSwipe,
         startingDayOfWeek: StartingDayOfWeek.monday,
         headerStyle: HeaderStyle(
           formatButtonVisible: false,

@@ -5,6 +5,7 @@ import 'package:moodly/core/database/app_database.dart';
 import 'package:moodly/core/theme/app_colors.dart';
 import 'package:moodly/core/theme/app_theme.dart';
 import 'package:moodly/core/utils/date_utils.dart';
+import 'package:moodly/features/calendar/calendar_screen.dart';
 import 'package:moodly/features/calendar/mood_day_cell.dart';
 import 'package:moodly/models/mood.dart';
 import 'package:moodly/models/mood_entry.dart';
@@ -209,7 +210,18 @@ void main() {
         );
 
         // Editing the saved mood updates the emoji in the same circle.
-        final editButton = find.widgetWithText(OutlinedButton, 'Edit');
+        final editButton = find.text('Edit');
+        final calendarScrollable = find
+            .descendant(
+              of: find.byType(CalendarScreen),
+              matching: find.byType(Scrollable),
+            )
+            .first;
+        await tester.scrollUntilVisible(
+          editButton,
+          300,
+          scrollable: calendarScrollable,
+        );
         await tester.ensureVisible(editButton);
         await tester.pump(const Duration(milliseconds: 30));
         await tester.tap(editButton);

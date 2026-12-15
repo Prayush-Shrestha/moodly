@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:moodly/app.dart';
 import 'package:moodly/core/database/app_database.dart';
+import 'package:moodly/features/journal/journal_editor_screen.dart';
 import 'package:moodly/models/mood.dart';
 import 'package:moodly/repositories/journal_repository.dart';
 import 'package:moodly/repositories/mood_repository.dart';
@@ -188,19 +189,54 @@ void main() {
     expect(find.text('Your journal is empty'), findsOneWidget);
 
     await tapAndSettle(tester, find.text('New entry'));
+    final editorScrollable = find
+        .descendant(
+          of: find.byType(JournalEditorScreen),
+          matching: find.byType(Scrollable),
+        )
+        .first;
+    await tester.scrollUntilVisible(
+      find.text('Title (optional)'),
+      300,
+      scrollable: editorScrollable,
+    );
     expect(find.text('Title (optional)'), findsOneWidget);
 
+    await tester.scrollUntilVisible(
+      find.text('Save entry'),
+      300,
+      scrollable: editorScrollable,
+    );
+    await tester.drag(editorScrollable, const Offset(0, -300));
+    await settle(tester);
     await tapAndSettle(tester, find.text('Save entry'));
     expect(find.text('Write something before saving.'), findsOneWidget);
 
+    await tester.scrollUntilVisible(
+      find.widgetWithText(TextField, 'Title (optional)'),
+      -300,
+      scrollable: editorScrollable,
+    );
     await tester.enterText(
       find.widgetWithText(TextField, 'Title (optional)'),
       'My Peaceful Morning',
+    );
+    await tester.scrollUntilVisible(
+      find.widgetWithText(TextField, 'What is on your mind?'),
+      300,
+      scrollable: editorScrollable,
     );
     await tester.enterText(
       find.widgetWithText(TextField, 'What is on your mind?'),
       'Had a calm tea and reflected on priorities.',
     );
+    await tester.scrollUntilVisible(
+      find.text('Save entry'),
+      300,
+      scrollable: editorScrollable,
+    );
+    await tester.drag(editorScrollable, const Offset(0, -300));
+    await settle(tester);
     await tapAndSettle(tester, find.text('Save entry'));
 
     expect(find.text('My Peaceful Morning'), findsOneWidget);
